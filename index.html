@@ -268,18 +268,20 @@
       inset 0 2px 3px rgba(255,255,255,.28), inset 0 -8px 16px rgba(0,0,0,.7); }
   .dial:active{ cursor:grabbing; }
   .dial .scale, .dial .needle{ display:none; }
-  .rotor{ position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  .rotor{ position:absolute; inset:0; border-radius:50%; pointer-events:none; will-change:transform;
     background:repeating-conic-gradient(from 0deg,#434345 0deg 2.6deg,#161617 2.6deg 5.2deg);
     -webkit-mask-image:radial-gradient(circle,transparent 0 62%,#000 63%);
     mask-image:radial-gradient(circle,transparent 0 62%,#000 63%);
     transition:transform .22s cubic-bezier(.3,1.3,.4,1); }
-  .dial.dragging .rotor{ transition:none; }
-  @media (prefers-reduced-motion: reduce){ .rotor{transition:none} }
+  .dial.dragging .rotor, .dial.spinning .rotor,
+  .dial.dragging .knob-ticks, .dial.spinning .knob-ticks{ transition:none; }
+  @media (prefers-reduced-motion: reduce){ .rotor,.knob-ticks{transition:none} }
   .knob-face{ position:absolute; inset:11.5%; border-radius:50%; pointer-events:none;
     background:radial-gradient(circle at 38% 30%,#333335,#171718 62%,#0e0e0f);
     box-shadow:inset 0 2px 4px rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.75),
       0 2px 6px rgba(0,0,0,.6); }
-  .knob-ticks{ position:absolute; inset:11.5%; border-radius:50%; pointer-events:none;
+  .knob-ticks{ position:absolute; inset:11.5%; border-radius:50%; pointer-events:none; will-change:transform;
+    transition:transform .22s cubic-bezier(.3,1.3,.4,1);
     background:repeating-conic-gradient(from -1deg,rgba(255,110,40,.9) 0deg 1.6deg,transparent 1.6deg 30deg);
     -webkit-mask-image:radial-gradient(circle,transparent 0 74%,#000 75%,#000 88%,transparent 89%);
     mask-image:radial-gradient(circle,transparent 0 74%,#000 75%,#000 88%,transparent 89%); }
@@ -466,18 +468,18 @@
   <hr class="seam" aria-hidden="true" />
 
   <div class="tuner-block">
-    <div class="silk">Station tuner &middot; drag the knob</div>
+    <div class="silk">Seek wheel &middot; drag around</div>
     <div class="transport">
       <div class="side-col">
         <span class="silk">Random</span>
         <button class="side-btn mould" id="btnScan" aria-label="Scan: play a random next episode">&#9197; SCAN<small>NEXT EPISODE</small></button>
       </div>
-      <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Station tuner knob. Drag left or right, or use arrow keys, to tune between stations. Press the centre to save this episode."
-           aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="All Stations">
+      <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Seek wheel. Drag around the wheel to move backward or forward inside this episode, or use arrow keys to seek ten seconds. Press the centre to save this episode."
+           aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="No episode yet. Press play, then drag the wheel to seek.">
         <div class="scale" id="dialScale"></div>
         <div class="needle" id="needle"></div>
         <div class="knob-face" aria-hidden="true"></div>
-        <div class="knob-ticks" aria-hidden="true"></div>
+        <div class="knob-ticks" id="knobTicks" aria-hidden="true"></div>
         <div class="rotor" id="knobRotor" aria-hidden="true"><span class="knob-notch"></span></div>
         <div class="knob-centre" id="knobCentre" aria-hidden="true">SAVE</div>
       </div>
@@ -486,7 +488,7 @@
         <button class="side-btn mould" id="btnTopic" disabled aria-label="Topic: jump to a new topic in this episode">&#8618; TOPIC<small>SAME EPISODE</small></button>
       </div>
     </div>
-    <div class="silk" id="knobHint">Knob centre: save episode</div>
+    <div class="silk" id="knobHint">Press play &middot; wheel seeks &middot; centre save</div>
   </div>
 
   <div class="play-tray">
@@ -533,13 +535,13 @@
     <ul>
       <li><b>Scan</b>Next random episode.</li>
       <li><b>Topic</b>Same episode, new topic.</li>
-      <li><b>Knob</b>Drag to tune stations. Press the centre to save the episode.</li>
+      <li><b>Wheel</b>Drag around it to seek backward or forward inside the episode. It spins with a flick. Press the centre to save the episode.</li>
       <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
       <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
-      <div class="txt"><b>FM hiss</b>A very low static under the voices. It rises when the podcast changes, not when you hop topic inside one episode.</div>
+      <div class="txt"><b>FM hiss</b>A very low static under the voices. It rises when the podcast changes, not when you hop topic or seek with the wheel inside one episode.</div>
       <button class="static-toggle mould" id="btnStatic" aria-pressed="true" aria-label="Toggle FM static hiss"><span class="led" aria-hidden="true"></span><span id="staticLbl">STATIC ON</span></button>
     </div>
     <h3>Good to <span>know</span></h3>
@@ -652,7 +654,7 @@
      Every show carries category tags (SHOWS[k].cats). Presets toggle:
      no category lit means All, one lit means that category, several lit
      means the intersection, only shows tagged with every lit category.
-     The dial and Guide tune-in set a single category, clearing any mix.
+     Guide tune-in sets a single category, clearing any mix.
      A toggle that would empty the pool is refused with a message, so the
      radio never lands on dead air. Favourites keep 3x weight inside
      whatever pool the intersection leaves. */
@@ -727,46 +729,33 @@
     scale.innerHTML = html;
   })();
 
-  /* ---------- interactive tuning dial ----------
-     Drag / scroll / arrow-key the dial: each detent point gives a
-     tactile mechanical click, like a bakelite knob passing a pawl
-     (firmer/brighter tuning up, deeper/softer tuning down; a
-     weightier clunk when the needle snaps onto a station). One to three
-     points off a station stop mixes in filtered-noise static and
-     pulls the programme down; releasing there settles back onto
-     the station. A fourth point crosses to the next stop — needle
-     snaps, static bursts, and that station tunes in exactly like
-     pressing its preset. The podcast element itself is never routed
-     through WebAudio (that would break iOS background play and
-     cross-origin streams); static and clicks are layered over it,
-     and programme attenuation uses the element volume where the
-     platform allows it. */
-  var dialAnchor = 0, dialPoints = 0, dialDragging = false;
-  var dialStartX = 0, dialStartY = 0, dialDownX = 0, dialDownY = 0, dialDownAt = 0, dialWheelAcc = 0, dialSettleTimer = null;
-  var PX_PER_POINT = 16, MHZ_PER_POINT = 0.35, POINTS_TO_NEXT = 4;
+  /* ---------- seek wheel: real tangential rotation + inertia ----------
+     The wheel no longer changes station. Presets choose categories, SCAN
+     changes podcast, TOPIC hops topic, and this wheel moves backward or
+     forward inside the current episode. Pointer angle is measured around
+     the wheel centre, so pulling the bottom edge right rotates the wheel
+     anti-clockwise and pulling the top edge right rotates it clockwise.
+     Release velocity carries into a friction-decayed spin. The centre is
+     still SAVE: a short centre tap saves, a drag rotates. */
   var dialEl2 = $("dial"), needleEl = $("needle");
   var actx = null, staticGain = null, noiseBuf = null, clickBuf = null;
   /* FM hiss: one looping generated noise buffer through one gain node.
-     Barely-there ambient under speech, rising while switching or tuning,
+     Barely-there ambient under speech, rising while the podcast changes,
      silent when paused. Default on, toggle in Info, remembered. Levels are
-     capped well below speech: ambient 0.006, switching 0.04, burst 0.055.
+     capped well below speech: ambient 0.006, switching 0.04, cap 0.055.
      The swell is for the podcast changing (scan, station or category
-     change, dial tuning), never for a TOPIC jump inside one episode. */
+     change), never for a TOPIC jump or wheel seek inside one episode. */
   var STATIC_AMBIENT = 0.006, STATIC_SWITCHING = 0.04, STATIC_CAP = 0.055;
   var staticEnabled = true;
   try { staticEnabled = localStorage.getItem("podcast-radio-static") !== "0"; } catch(e){}
-  var staticDialPoints = 0, staticBurstUntil = 0;
   function staticTarget(){
     if (!staticEnabled || document.hidden) return 0;
-    var n = Math.min(3, Math.abs(staticDialPoints));
-    if (n > 0) return [STATIC_AMBIENT, 0.016, 0.03, 0.048][n];
     if (state.tuning && state.episodeChange) return STATIC_SWITCHING;
     if (state.playing && !audio.paused) return STATIC_AMBIENT;
     return 0;
   }
   function refreshStatic(force){
     if (!actx || !staticGain) return;
-    if (!force && Date.now() < staticBurstUntil) return;
     try {
       var target = Math.min(STATIC_CAP, staticTarget());
       var tc = target > staticGain.gain.value ? 0.07 : 0.16;
@@ -791,8 +780,8 @@
           last = (last + 0.04*white) / 1.04;
           data[i] = (last*3.2 + white*0.35) * 0.6;
         }
-        /* Plain white noise for the dial's mechanical contact clicks:
-           the pink-ish static buffer above is too mellow to snap. */
+        /* Plain white noise for mechanical contact clicks: the pink-ish
+           static buffer above is too mellow to snap. */
         clickBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.25), actx.sampleRate);
         var cdata = clickBuf.getChannelData(0);
         for (var j=0;j<cdata.length;j++) cdata[j] = Math.random()*2 - 1;
@@ -808,22 +797,17 @@
       refreshStatic(true);
     } catch(e){}
   }
-  /* Old-radio detent, synthesised mechanically — no pitched tone and
-     no frequency sweep, so nothing chirps. Each click is three short
-     layers: (1) the pawl contact, a filtered noise burst; (2) the
-     knob/cabinet body, a low fixed-frequency thock that dies in tens
-     of milliseconds; (3) a fainter second contact a few ms later as
-     the mechanism settles. Forward is a touch firmer and brighter,
-     backward a touch deeper and softer — a difference in body and
-     filter, not in musical pitch. heavy = snapping onto a station
-     (or hitting an end stop): deeper, weightier clunk. A little
-     per-click jitter keeps successive detents from sounding stamped
-     out by a machine. */
-  function clickSound(dir, heavy){
+  /* Old-radio detent, synthesised mechanically, no pitched tone and no
+     frequency sweep, so nothing chirps. Each click is three short layers:
+     pawl contact, knob/cabinet body thock, and a fainter settle contact.
+     Forward is firmer and brighter, backward deeper and softer. Heavy is
+     the centre press. Soft is the wheel detent, kept well under speech. */
+  function clickSound(dir, heavy, soft){
     if (!actx) return;
     try {
       var t = actx.currentTime;
       var jit = 0.96 + Math.random() * 0.08;
+      var scale = soft ? 0.32 : 1;
       function contact(at, freq, q, peak, decay){
         var src = actx.createBufferSource();
         src.buffer = clickBuf || noiseBuf;
@@ -831,7 +815,7 @@
         bp.type = "bandpass"; bp.frequency.value = freq * jit; bp.Q.value = q;
         var g = actx.createGain();
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.linearRampToValueAtTime(peak, at + 0.0015);
+        g.gain.linearRampToValueAtTime(peak * scale, at + 0.0015);
         g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
         src.connect(bp); bp.connect(g); g.connect(actx.destination);
         src.start(at, Math.random() * 0.15); src.stop(at + decay + 0.02);
@@ -841,171 +825,368 @@
         osc.type = "sine";
         osc.frequency.value = freq * jit; /* fixed: a thock, not a chirp */
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.linearRampToValueAtTime(peak, at + 0.002);
+        g.gain.linearRampToValueAtTime(peak * scale, at + 0.002);
         g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
         osc.connect(g); g.connect(actx.destination);
         osc.start(at); osc.stop(at + decay + 0.02);
       }
-      if (heavy) { /* station snap: deep clunk, longer settle */
+      if (heavy) {
         contact(t, 1050, 0.9, 0.22, 0.038);
         body(t, 118, 0.19, 0.095);
         contact(t + 0.014, 720, 1.0, 0.09, 0.030);
-      } else if (dir > 0) { /* forward: firmer, brighter contact */
+      } else if (dir > 0) {
         contact(t, 2150, 1.15, 0.17, 0.020);
         body(t, 192, 0.085, 0.048);
         contact(t + 0.008, 1350, 1.1, 0.055, 0.014);
-      } else { /* backward: deeper, softer contact */
+      } else {
         contact(t, 1520, 1.05, 0.145, 0.024);
         body(t, 158, 0.095, 0.058);
         contact(t + 0.010, 980, 1.05, 0.045, 0.016);
       }
     } catch(e){}
   }
-  /* Knob rotor mirrors the tuning state: each station stop sits 36
-     degrees around the dial, each detent point nudges it 9 degrees. */
-  var knobRotor = $("knobRotor");
-  function setKnob(fracPoints){
-    if (knobRotor) knobRotor.style.transform =
-      "rotate(" + (dialAnchor * 36 + fracPoints * 9).toFixed(1) + "deg)";
-  }
-  /* Every moulded key lands with the same mechanical thock as the
-     dial detents (and a haptic tick where the platform offers one). */
+  /* Every moulded key lands with the same mechanical thock. */
   document.addEventListener("pointerdown", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!b || b.disabled) return;
     ensureDialAudio(); clickSound(1, false);
     try { if (navigator.vibrate) navigator.vibrate(6); } catch(err){}
   }, true);
-  function applyStatic(points){
-    staticDialPoints = points;
-    refreshStatic(true);
-    var n = Math.min(3, Math.abs(points));
-    try { audio.volume = Math.max(0.38, 1 - 0.2*n); } catch(e){}
+
+  var knobRotor = $("knobRotor"), knobTicks = $("knobTicks");
+  var wheelAngle = 0;                 /* cumulative degrees, CSS clockwise positive */
+  var wheelVelocity = 0;              /* degrees per second */
+  var wheelDragging = false, wheelPointerId = null;
+  var wheelLastPointerAngle = null, wheelLastMoveAt = 0;
+  var wheelDownX = 0, wheelDownY = 0, wheelDownAt = 0, wheelDownDist = 0;
+  var wheelTotalRotation = 0, wheelRect = null;
+  var wheelSpinRaf = null, wheelSpinLastAt = 0;
+  var wheelDetentAcc = 0, wheelLastDetentAt = 0;
+  var wheelReducedMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var SECONDS_PER_TURN = 45;          /* a full turn seeks 45 seconds */
+  var SECONDS_PER_DEGREE = SECONDS_PER_TURN / 360;
+  var DETENT_DEGREES = 30;            /* soft tick every 3.75 seconds of seek */
+
+  var wheelSeekActive = false, wheelSeekEpisode = null;
+  var wheelSeekStart = 0, wheelSeekOffset = 0, wheelSeekTarget = 0;
+  var wheelSeekCommitTimer = null, wheelSeekLastCommitAt = 0;
+  var wheelSeekLastCommittedTarget = null, wheelSeekSettleTimer = null;
+  var wheelSeekFinalPending = false;
+  var wheelHintTimer = null;
+
+  function setWheelAngle(){
+    var transform = "rotate(" + wheelAngle.toFixed(2) + "deg)";
+    if (knobRotor) knobRotor.style.transform = transform;
+    if (knobTicks) knobTicks.style.transform = transform;
   }
-  function staticBurst(){
-    if (!staticEnabled || !actx || !staticGain) return;
-    try {
-      var t = actx.currentTime, g = staticGain.gain;
-      staticBurstUntil = Date.now() + 420;
-      g.cancelScheduledValues(t);
-      g.setValueAtTime(Math.max(g.value, 0.001), t);
-      g.exponentialRampToValueAtTime(STATIC_CAP, t + 0.03);
-      g.exponentialRampToValueAtTime(Math.max(staticTarget(), 0.0001), t + 0.4);
-      setTimeout(function(){ refreshStatic(true); }, 450);
-    } catch(e){}
+  function wheelDuration(){
+    if (isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+    return (state.current && state.current.dur) || 0;
   }
-  function dialNeedleOffset(fracPoints){
-    var clamped = Math.max(-3.6, Math.min(3.6, fracPoints));
-    var freq = parseFloat(STATIONS[dialAnchor].freq) + clamped * MHZ_PER_POINT;
-    needleEl.style.left = freqPct(Math.max(87.15, Math.min(107.85, freq)));
-    setKnob(clamped);
+  function wheelCanSeek(){
+    return !!(state.current && state.started && !state.dead && audio.src);
   }
-  function commitStation(dir){
-    var next = dialAnchor + dir;
-    if (next < 0 || next >= STATIONS.length) return false;
-    dialPoints = 0;
+  function chapterAt(secs){
+    if (!state.current || !state.current.ch) return null;
+    var cur = null;
+    for (var i=0;i<state.current.ch.length;i++) {
+      var title = state.current.ch[i][1];
+      if (state.current.ch[i][0] <= secs && !(typeof SKIP !== "undefined" && SKIP.test(title)))
+        cur = title;
+    }
+    return cur;
+  }
+  function updateWheelAria(){
+    if (!dialEl2) return;
+    var dur = wheelDuration();
+    var pos = wheelSeekActive ? wheelSeekTarget
+      : (state.seekTarget != null ? state.seekTarget : (audio.currentTime || 0));
+    dialEl2.setAttribute("aria-valuemin", "0");
+    dialEl2.setAttribute("aria-valuemax", String(Math.max(0, Math.round(dur))));
+    dialEl2.setAttribute("aria-valuenow", String(Math.max(0, Math.round(pos))));
+    dialEl2.setAttribute("aria-valuetext", wheelCanSeek()
+      ? fmt(pos) + " of " + fmt(dur || null) + ". Drag around the wheel to seek. Centre saves."
+      : "No episode yet. Press play, then drag the wheel to seek. Centre saves.");
+  }
+  function showWheelSeekFeedback(){
+    var dur = wheelDuration();
+    var rounded = Math.round(wheelSeekOffset);
+    var sign = rounded > 0 ? "+" : "";
+    $("lcdTime").textContent = fmt(wheelSeekTarget) + " / " + fmt(dur || null);
+    $("lcdJump").textContent = "seek " + sign + rounded + "s → " + fmt(wheelSeekTarget);
+    if (dur > 0) $("progressBar").style.width =
+      (100 * wheelSeekTarget / dur).toFixed(2) + "%";
+    var chapter = chapterAt(wheelSeekTarget);
+    $("lcdChapter").innerHTML = chapter
+      ? "<b>SEEKING ▸</b> " + esc(chapter)
+      : "<b>SEEKING</b> · same episode";
+    var hint = $("knobHint");
+    if (hint) hint.textContent = "Wheel seek " + sign + rounded + "s · centre save";
+    updateWheelAria();
+  }
+  function beginWheelSeek(){
+    if (wheelSeekActive && wheelSeekEpisode === state.current) return true;
+    if (!wheelCanSeek()) return false;
+    if (wheelSeekCommitTimer) {
+      clearTimeout(wheelSeekCommitTimer); wheelSeekCommitTimer = null;
+    }
+    wheelSeekFinalPending = false;
+    wheelSeekActive = true;
+    wheelSeekEpisode = state.current;
+    wheelSeekStart = state.seekTarget != null ? state.seekTarget : (audio.currentTime || 0);
+    wheelSeekOffset = 0;
+    wheelSeekTarget = wheelSeekStart;
+    wheelSeekLastCommittedTarget = null;
+    state.episodeChange = false; /* same podcast: no static swell */
     try { audio.volume = 1; } catch(e){}
-    selectStation(STATIONS[next].id, true);
-    needleEl.style.left = freqPct(STATIONS[dialAnchor].freq);
-    staticBurst();
+    refreshStatic(true);
     return true;
   }
-  function stepDial(dir){
-    var p = dialPoints + dir;
-    var crossing = (p >= POINTS_TO_NEXT || p <= -POINTS_TO_NEXT);
-    clickSound(dir, crossing); /* crossing snaps (or end-stops) with a clunk */
-    if (crossing) {
-      if (commitStation(dir)) return;
-      dialPoints = dir > 0 ? 3 : -3; /* end stop: stay off-tune until release */
-    } else {
-      dialPoints = p;
+  function scheduleWheelSeekCommit(delay){
+    if (wheelSeekCommitTimer) return;
+    wheelSeekCommitTimer = setTimeout(function(){
+      wheelSeekCommitTimer = null;
+      commitWheelSeek(false);
+    }, Math.max(0, delay || 0));
+  }
+  function commitWheelSeek(final){
+    if (!wheelSeekEpisode || state.current !== wheelSeekEpisode) return true;
+    if (final) wheelSeekFinalPending = true;
+    if (audio.seeking && Math.abs((audio.currentTime || 0) - wheelSeekTarget) > 0.4) {
+      scheduleWheelSeekCommit(140); /* let the last remote seek land first */
+      return false;
     }
-    applyStatic(dialPoints);
-    dialNeedleOffset(dialPoints);
+    var target = wheelSeekTarget;
+    state.episodeChange = false;
+    if (state.seekTarget != null && !state.everPlayed) {
+      /* Still landing on the first topic: retarget that landing instead
+         of fighting it, so the wheel wins without unmuting early. */
+      state.seekTarget = target;
+      if (audio.readyState >= 1) {
+        try { audio.currentTime = target; } catch(e){}
+      }
+    } else if (Math.abs((audio.currentTime || 0) - target) > 0.35) {
+      state.topicSeek = true; /* a failed seek must not lose the episode */
+      try { audio.currentTime = target; } catch(e){}
+    }
+    wheelSeekLastCommitAt = Date.now();
+    wheelSeekLastCommittedTarget = target;
+    if (final || wheelSeekFinalPending) {
+      wheelSeekFinalPending = false;
+      var chapter = chapterAt(target);
+      state.lastChapterTitle = chapter;
+      $("lcdChapter").innerHTML = chapter
+        ? "<b>NOW IN ▸</b> " + esc(chapter)
+        : "<b>TUNED IN MID-BROADCAST</b>";
+      updateHistoryPosition(target, chapter);
+      if (typeof updatePositionState === "function") updatePositionState();
+      if (!wheelSeekActive) wheelSeekEpisode = null;
+    }
+    refreshStatic(true);
+    return true;
   }
-  function settleDial(){
-    dialPoints = 0; dialWheelAcc = 0;
-    dialEl2.classList.remove("dragging");
-    applyStatic(0);
-    needleEl.style.left = freqPct(STATIONS[dialAnchor].freq);
-    setKnob(0);
+  function finishWheelSeek(){
+    if (!wheelSeekActive) return;
+    if (wheelSeekCommitTimer) {
+      clearTimeout(wheelSeekCommitTimer); wheelSeekCommitTimer = null;
+    }
+    if (wheelSeekSettleTimer) {
+      clearTimeout(wheelSeekSettleTimer); wheelSeekSettleTimer = null;
+    }
+    var committed = commitWheelSeek(true);
+    wheelSeekActive = false;
+    if (committed) wheelSeekEpisode = null; /* else retry keeps the target */
+    dialEl2.classList.remove("dragging", "spinning");
+    updateSaveUi();
+    updateWheelAria();
   }
-  function armDialSettle(ms){
-    if (dialSettleTimer) clearTimeout(dialSettleTimer);
-    dialSettleTimer = setTimeout(settleDial, ms);
+  function cancelWheelSeek(){
+    if (wheelSeekActive) commitWheelSeek(true);
+    stopWheelSpin();
+    wheelDragging = false; wheelPointerId = null; wheelVelocity = 0;
+    if (dialEl2) dialEl2.classList.remove("dragging", "spinning");
+    if (wheelSeekCommitTimer) {
+      clearTimeout(wheelSeekCommitTimer); wheelSeekCommitTimer = null;
+    }
+    if (wheelSeekSettleTimer) {
+      clearTimeout(wheelSeekSettleTimer); wheelSeekSettleTimer = null;
+    }
+    wheelSeekActive = false; wheelSeekEpisode = null; wheelSeekFinalPending = false;
+  }
+  function applyWheelRotation(deltaDegrees){
+    if (!deltaDegrees || !isFinite(deltaDegrees)) return;
+    wheelAngle += deltaDegrees;
+    setWheelAngle();
+    wheelDetentAcc += deltaDegrees;
+    var now = Date.now();
+    if (Math.abs(wheelDetentAcc) >= DETENT_DEGREES && now - wheelLastDetentAt > 70) {
+      clickSound(wheelDetentAcc > 0 ? 1 : -1, false, true);
+      try { if (navigator.vibrate) navigator.vibrate(2); } catch(e){}
+      wheelDetentAcc = 0; wheelLastDetentAt = now;
+    }
+    if (!beginWheelSeek()) {
+      var hint = $("knobHint");
+      if (hint) hint.textContent = "Press play first · wheel seeks inside the episode";
+      if (wheelHintTimer) clearTimeout(wheelHintTimer);
+      wheelHintTimer = setTimeout(updateSaveUi, 1800);
+      return;
+    }
+    /* If playback advanced after a periodic commit, shift the preview by
+       the same amount so the next nudge does not jump backward. */
+    if (wheelSeekLastCommittedTarget != null && !audio.seeking &&
+        Date.now() - wheelSeekLastCommitAt > 250) {
+      var shift = (audio.currentTime || 0) - wheelSeekLastCommittedTarget;
+      if (Math.abs(shift) > 0.35) {
+        wheelSeekStart += shift;
+        wheelSeekTarget += shift;
+        wheelSeekLastCommittedTarget = audio.currentTime || 0;
+      }
+    }
+    wheelSeekOffset += deltaDegrees * SECONDS_PER_DEGREE;
+    var dur = wheelDuration();
+    var max = dur > 0 ? Math.max(0, dur - 0.25) : Infinity;
+    wheelSeekTarget = Math.max(0, Math.min(max, wheelSeekStart + wheelSeekOffset));
+    wheelSeekOffset = wheelSeekTarget - wheelSeekStart; /* no unwinding at bounds */
+    showWheelSeekFeedback();
+    scheduleWheelSeekCommit(Math.max(0, 220 - (Date.now() - wheelSeekLastCommitAt)));
+  }
+  function pointerAngle(e){
+    var rect = wheelRect || dialEl2.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    return {
+      angle: Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI,
+      dist: Math.hypot(e.clientX - cx, e.clientY - cy),
+      cx: cx, cy: cy, rect: rect
+    };
+  }
+  function angleDelta(next, prev){
+    var d = next - prev;
+    while (d > 180) d -= 360;
+    while (d <= -180) d += 360;
+    return d;
+  }
+  function stopWheelSpin(){
+    if (wheelSpinRaf) cancelAnimationFrame(wheelSpinRaf);
+    wheelSpinRaf = null;
+    if (dialEl2) dialEl2.classList.remove("spinning");
+  }
+  function wheelSpinFrame(now){
+    var dt = Math.min(0.05, Math.max(0.001, (now - wheelSpinLastAt) / 1000));
+    wheelSpinLastAt = now;
+    applyWheelRotation(wheelVelocity * dt);
+    wheelVelocity *= Math.exp(-2.4 * dt); /* bearing friction */
+    if (Math.abs(wheelVelocity) < 18) {
+      wheelVelocity = 0;
+      stopWheelSpin();
+      finishWheelSeek();
+      return;
+    }
+    wheelSpinRaf = requestAnimationFrame(wheelSpinFrame);
+  }
+  function startWheelSpin(){
+    if (wheelReducedMotion || Math.abs(wheelVelocity) < 70) {
+      wheelVelocity = 0;
+      finishWheelSeek();
+      return;
+    }
+    wheelVelocity = Math.max(-1080, Math.min(1080, wheelVelocity));
+    dialEl2.classList.add("spinning");
+    wheelSpinLastAt = performance.now();
+    wheelSpinRaf = requestAnimationFrame(wheelSpinFrame);
   }
   dialEl2.addEventListener("pointerdown", function(e){
+    if (wheelDragging) return;
     ensureDialAudio();
-    if (dialSettleTimer) clearTimeout(dialSettleTimer);
-    dialDragging = true; dialPoints = 0;
-    dialStartX = dialDownX = e.clientX; dialStartY = dialDownY = e.clientY; dialDownAt = Date.now();
+    stopWheelSpin(); /* grabbing the wheel stops the spin dead */
+    wheelVelocity = 0;
+    if (wheelSeekSettleTimer) {
+      clearTimeout(wheelSeekSettleTimer); wheelSeekSettleTimer = null;
+    }
+    wheelRect = dialEl2.getBoundingClientRect();
+    var p = pointerAngle(e);
+    wheelDragging = true; wheelPointerId = e.pointerId;
+    wheelLastPointerAngle = p.dist > 12 ? p.angle : null;
+    wheelLastMoveAt = performance.now();
+    wheelDownX = e.clientX; wheelDownY = e.clientY; wheelDownAt = Date.now();
+    wheelDownDist = p.dist; wheelTotalRotation = 0; wheelDetentAcc = 0;
     dialEl2.classList.add("dragging");
     try { dialEl2.setPointerCapture(e.pointerId); } catch(err){}
     e.preventDefault();
   });
   dialEl2.addEventListener("pointermove", function(e){
-    if (!dialDragging) return;
-    var dx = (e.clientX - dialStartX) - (e.clientY - dialStartY);
-    var target = Math.round(dx / PX_PER_POINT), guard = 0, committed = false;
-    while (target > dialPoints && guard++ < 12) {
-      var before = dialAnchor; stepDial(1);
-      if (dialAnchor !== before) { committed = true; break; }
-      if (dialPoints >= 3 && dialAnchor === STATIONS.length - 1) break;
-    }
-    while (!committed && target < dialPoints && guard++ < 24) {
-      var before2 = dialAnchor; stepDial(-1);
-      if (dialAnchor !== before2) { committed = true; break; }
-      if (dialPoints <= -3 && dialAnchor === 0) break;
-    }
-    if (committed) { dialStartX = e.clientX; dialStartY = e.clientY; dx = 0; }
-    dialNeedleOffset(dx / PX_PER_POINT);
-  });
-  function endDialDrag(e){
-    if (!dialDragging) return;
-    dialDragging = false;
-    /* A plain tap: centre button saves the episode; a rim tap steps one
-       detent toward that side (static creeps in, then it settles). */
-    if (e && Math.abs(e.clientX - dialDownX) < 6 && Math.abs(e.clientY - dialDownY) < 6
-        && Date.now() - dialDownAt < 450) {
-      var rect = dialEl2.getBoundingClientRect();
-      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      var dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-      if (dist < rect.width * 0.21) {
-        clickSound(1, true);
-        settleDial();
-        toggleSave();
-        return;
-      }
-      stepDial(e.clientX >= cx ? 1 : -1);
-      dialEl2.classList.add("dragging");
-      armDialSettle(900);
+    if (!wheelDragging || e.pointerId !== wheelPointerId) return;
+    var p = pointerAngle(e);
+    if (p.dist <= 12) return; /* angle is meaningless at the axle */
+    if (wheelLastPointerAngle == null) {
+      wheelLastPointerAngle = p.angle;
+      wheelLastMoveAt = performance.now();
       return;
     }
-    settleDial();
+    var delta = angleDelta(p.angle, wheelLastPointerAngle);
+    wheelLastPointerAngle = p.angle;
+    if (!delta) return;
+    var now = performance.now();
+    var dt = Math.max(1, now - wheelLastMoveAt);
+    wheelLastMoveAt = now;
+    if (dt > 90) wheelVelocity *= Math.exp(-dt / 110); /* held still: spin dies */
+    var instant = Math.max(-1440, Math.min(1440, delta / (dt / 1000)));
+    wheelVelocity = wheelVelocity * 0.62 + instant * 0.38;
+    wheelTotalRotation += delta;
+    applyWheelRotation(delta);
+    e.preventDefault();
+  });
+  function endWheelDrag(e){
+    if (!wheelDragging || (e && e.pointerId !== wheelPointerId)) return;
+    wheelDragging = false; wheelPointerId = null;
+    dialEl2.classList.remove("dragging");
+    var isTap = e && Math.abs(e.clientX - wheelDownX) < 6 &&
+      Math.abs(e.clientY - wheelDownY) < 6 &&
+      Math.abs(wheelTotalRotation) < 4 && Date.now() - wheelDownAt < 450;
+    if (isTap && wheelDownDist < (wheelRect ? wheelRect.width * 0.21 : 28)) {
+      wheelVelocity = 0;
+      finishWheelSeek(); /* save at the place the wheel left you */
+      clickSound(1, true);
+      toggleSave();
+      return;
+    }
+    if (!e) { /* pointercancel: no throw, no inertia */
+      wheelVelocity = 0;
+      finishWheelSeek();
+      return;
+    }
+    var idleMs = performance.now() - wheelLastMoveAt;
+    if (idleMs > 90) wheelVelocity *= Math.exp(-idleMs / 90);
+    startWheelSpin();
   }
-  dialEl2.addEventListener("pointerup", endDialDrag);
-  dialEl2.addEventListener("pointercancel", function(){ endDialDrag(null); });
+  dialEl2.addEventListener("pointerup", endWheelDrag);
+  dialEl2.addEventListener("pointercancel", function(){ endWheelDrag(null); });
   dialEl2.addEventListener("wheel", function(e){
     e.preventDefault();
     ensureDialAudio();
-    dialEl2.classList.add("dragging");
+    stopWheelSpin(); wheelVelocity = 0;
+    dialEl2.classList.add("spinning"); /* direct tracking, no CSS lag */
     var delta = (e.deltaX || 0) + (e.deltaY || 0);
     if (e.deltaMode === 1) delta *= 16;
-    dialWheelAcc += delta;
-    var guard = 0;
-    while (dialWheelAcc >= 36 && guard++ < 8) { dialWheelAcc -= 36; stepDial(1); }
-    while (dialWheelAcc <= -36 && guard++ < 16) { dialWheelAcc += 36; stepDial(-1); }
-    armDialSettle(450);
+    applyWheelRotation(Math.max(-72, Math.min(72, delta * 0.35)));
+    if (wheelSeekSettleTimer) clearTimeout(wheelSeekSettleTimer);
+    wheelSeekSettleTimer = setTimeout(finishWheelSeek, 450);
   }, {passive:false});
   dialEl2.addEventListener("keydown", function(e){
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ensureDialAudio(); toggleSave(); return; }
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault(); ensureDialAudio(); finishWheelSeek(); toggleSave(); return;
+    }
+    var dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1
+      : (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -1 : 0;
+    if (!dir) return;
     e.preventDefault();
     ensureDialAudio();
-    dialEl2.classList.add("dragging");
-    stepDial(e.key === "ArrowRight" ? 1 : -1);
-    armDialSettle(900);
+    stopWheelSpin(); wheelVelocity = 0;
+    applyWheelRotation(dir * (10 / SECONDS_PER_DEGREE)); /* exactly 10 seconds */
+    if (wheelSeekSettleTimer) clearTimeout(wheelSeekSettleTimer);
+    wheelSeekSettleTimer = setTimeout(finishWheelSeek, 700);
   });
+  setWheelAngle();
 
   /* ---------- station presets ---------- */
   var presets = $("presets");
@@ -1025,12 +1206,6 @@
     state.cats = cats.slice();
     state.station = selectionKey();
     var anchorId = cats.length ? cats[cats.length-1] : "all";
-    for (var i=0;i<STATIONS.length;i++) if (STATIONS[i].id===anchorId) dialAnchor = i;
-    var dialEl = $("dial");
-    if (dialEl) {
-      dialEl.setAttribute("aria-valuenow", String(dialAnchor));
-      dialEl.setAttribute("aria-valuetext", selectionLabel());
-    }
     state.nextEp = null;
     document.querySelectorAll("[data-station]").forEach(function(b){
       var id = b.getAttribute("data-station");
@@ -1044,11 +1219,11 @@
     $("lcdFreq").textContent = selectionFreq();
     $("needle").style.left = freqPct(stationById(anchorId).freq);
     if (!state.started) $("lcdShow").textContent = pool.length + (pool.length === 1 ? " show" : " shows");
-    setKnob(0);
+    updateWheelAria();
     if (announce) showToast(selectionLabel() + " · " + pool.length + (pool.length === 1 ? " show" : " shows"));
     if (retune && state.started) tuneIn(null);
   }
-  /* Dial and Guide tune-in: one station, mix cleared. */
+  /* Guide tune-in: one station, mix cleared. The wheel only seeks. */
   function selectStation(id, retune){
     applySelection(id === "all" ? [] : [id], retune, false);
   }
@@ -1088,7 +1263,11 @@
     var c = $("knobCentre"), saved = isSaved(state.current);
     if (c) { c.classList.toggle("saved", saved); c.textContent = saved ? "★" : "SAVE"; }
     var hint = $("knobHint");
-    if (hint) hint.textContent = saved ? "Saved · centre again to unsave" : "Knob centre: save episode";
+    if (hint && !wheelSeekActive) hint.textContent = saved
+      ? "Drag wheel to seek · centre again to unsave"
+      : (state.current ? "Drag wheel to seek · centre save"
+                       : "Press play · wheel seeks · centre save");
+    updateWheelAria();
   }
   function toggleSave(){
     var ep = state.current;
@@ -1546,6 +1725,9 @@
   /* Shared start path: random tune-in and history replay both land here,
      so history recording, readout and static behave the same either way. */
   function startEpisode(ep, start){
+    var changingPodcast = state.episodeChange;
+    cancelWheelSeek();
+    state.episodeChange = changingPodcast; /* seek commit must not mute the swell */
     /* Leaving an episode that actually played: remember where it was,
        so replaying it from history resumes near the skip point. */
     if (state.current && state.everPlayed && savedId(state.current) !== savedId(ep))
@@ -1628,6 +1810,7 @@
   }
 
   audio.addEventListener("loadedmetadata", function(){
+    if (wheelSeekActive) { showWheelSeekFeedback(); return; }
     if (state.current && isFinite(audio.duration)) {
       var start = state.pendingStart;
       $("lcdTime").textContent = fmt(state.seekTarget != null ? state.seekTarget : audio.currentTime)
@@ -1701,7 +1884,7 @@
 
   var lastPosUpdate = 0;
   audio.addEventListener("timeupdate", function(){
-    if (!state.current) return;
+    if (!state.current || wheelSeekActive) return;
     var t = audio.currentTime, d = audio.duration;
     $("lcdTime").textContent = fmt(t) + " / " + fmt(isFinite(d) ? d : state.current.dur || null);
     if (isFinite(d) && d > 0) $("progressBar").style.width = (100*t/d).toFixed(2) + "%";
