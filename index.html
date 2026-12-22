@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
-<meta name="theme-color" id="themeColor" content="#171310" />
+<meta name="theme-color" id="themeColor" content="#241a13" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -31,10 +31,6 @@
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   :root{
-    /* viewport-fit=cover + black-translucent status bar: in Home Screen
-       standalone mode the page runs under the Dynamic Island / notch and
-       home indicator, so the shell pads itself by the safe-area insets.
-       In a normal browser the top/side insets are 0 and layout is unchanged. */
     --pad-top:max(10px, env(safe-area-inset-top, 0px));
     --pad-bottom:max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     --pad-left:max(10px, env(safe-area-inset-left, 0px));
@@ -43,162 +39,191 @@
   html, body { height:100dvh; overflow:hidden; }
   html { -webkit-text-size-adjust:100%; }
   body {
-    margin:0; background:var(--bg); color:var(--ink); font-family:var(--font);
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",Helvetica,Arial,sans-serif;
     display:flex; align-items:center; justify-content:center;
     padding:var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
     transition:background .35s ease, color .35s ease;
   }
   button { font:inherit; cursor:pointer; color:inherit; background:none; border:none; min-height:2.25rem; }
-  button:focus-visible { outline:3px solid var(--accent2); outline-offset:2px; }
+  button:focus-visible, .dial:focus-visible { outline:3px solid #ff7a2e; outline-offset:2px; }
 
-  /* ---------- SKINS (restyle the same analog radio) ---------- */
-  body[data-skin="classic"]{
-    --bg:#171310; --cabinet:linear-gradient(180deg,#3a2d20,#2a2016 60%,#211910);
-    --face:#241c13; --ink:#ece0c8; --muted:#b3a184; --accent:#e2572b; --accent2:#f0a832;
-    --lcd-bg:linear-gradient(180deg,#dcbf6a,#c2a047); --lcd-ink:#241a05; --lcd-dim:#6d5716;
-    --dial-bg:linear-gradient(180deg,#efe3c2,#ddc998); --dial-ink:#3a2c12;
-    --btn:linear-gradient(180deg,#4a3b28,#33271a); --btn-ink:#f2e7cf; --line:#57452c;
-    --radius:22px; --font:"IBM Plex Mono",ui-monospace,monospace; --display:"Archivo",sans-serif;
-    --cab-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,230,180,.25), inset 0 -14px 28px rgba(0,0,0,.45);
-    --btn-shadow:0 4px 0 #140e07, inset 0 1px 0 rgba(255,235,200,.28);
-    --btn-press:inset 0 3px 8px rgba(0,0,0,.65), 0 1px 0 #140e07;
+  /* ---------- CHASSIS FINISHES (eye shuffles) ---------- */
+  body[data-skin="iron"]{
+    --bg:#17110d; --ink:#ece1cd; --muted:#a89478; --line:rgba(0,0,0,.55);
+    --cabinet:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#3d2e21,#2b2016 55%,#211810);
+    --btn:linear-gradient(180deg,#453627,#2e2318); --btn-ink:#f0e5cf; --face:#241b12;
+    --lcd-bg:linear-gradient(180deg,#151517,#0a0a0b); --lcd-ink:#f4f2ec; --lcd-dim:#8f8c82;
     --viz1:#f0a832; --viz2:#e2572b;
   }
-  body[data-skin="wmp"]{
-    --bg:#3d5a80; --cabinet:linear-gradient(180deg,#f4f9ff,#c9def4 45%,#9ec2e6);
-    --face:#dcebf9; --ink:#12263f; --muted:#4c6785; --accent:#f26d21; --accent2:#1b6ac9;
-    --lcd-bg:linear-gradient(180deg,#16406e,#0e2a4a); --lcd-ink:#bfe3ff; --lcd-dim:#6fa8d8;
-    --dial-bg:linear-gradient(180deg,#ffffff,#d7e8f8); --dial-ink:#2a4d73;
-    --btn:linear-gradient(180deg,#ffffff,#cfe2f6); --btn-ink:#12263f; --line:#9db9d6;
-    --radius:30px; --font:Tahoma,"Segoe UI",Verdana,sans-serif; --display:Tahoma,"Segoe UI",Verdana,sans-serif;
-    --cab-shadow:0 30px 70px rgba(6,30,60,.55), inset 0 2px 0 rgba(255,255,255,.95);
-    --btn-shadow:0 3px 8px rgba(18,60,110,.35), inset 0 2px 0 rgba(255,255,255,.95), inset 0 -8px 14px rgba(120,170,225,.45);
-    --btn-press:inset 0 3px 10px rgba(18,60,110,.4);
-    --viz1:#35b6ff; --viz2:#f26d21;
+  body[data-skin="sage"]{
+    --bg:#c9cabf; --ink:#23261f; --muted:#74786a; --line:rgba(40,44,34,.35);
+    --cabinet:repeating-linear-gradient(0deg,rgba(60,64,50,.035) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#f4f2ea,#e6e3d7 60%,#d9d5c6);
+    --btn:linear-gradient(180deg,#43463f,#2c2f2a); --btn-ink:#f1f0e7; --face:#e9e6da;
+    --lcd-bg:repeating-linear-gradient(0deg,rgba(35,40,28,.07) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(35,40,28,.05) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#b3bc9f,#9aa68a);
+    --lcd-ink:#22281b; --lcd-dim:#5a6450;
+    --viz1:#e2572b; --viz2:#b3231b;
   }
-  body[data-skin="hifi"]{
-    --bg:#232527; --cabinet:repeating-linear-gradient(90deg,#cfd1d4 0 2px,#c3c5c8 2px 4px);
-    --face:#bcbec1; --ink:#191b1d; --muted:#4e5257; --accent:#b3231b; --accent2:#191b1d;
-    --lcd-bg:#0c0f0d; --lcd-ink:#7dffb0; --lcd-dim:#2e7d4f;
-    --dial-bg:linear-gradient(180deg,#101214,#1c1f22); --dial-ink:#c9ced4;
-    --btn:linear-gradient(180deg,#f0f1f2,#c9cbce); --btn-ink:#191b1d; --line:#8f9297;
-    --radius:12px; --font:"Helvetica Neue",Arial,sans-serif; --display:"Helvetica Neue",Arial,sans-serif;
-    --cab-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.85);
-    --btn-shadow:0 2px 5px rgba(0,0,0,.35), inset 0 1px 0 #fff, inset 0 -6px 10px rgba(0,0,0,.14);
-    --btn-press:inset 0 3px 8px rgba(0,0,0,.35);
-    --viz1:#7dffb0; --viz2:#ffb02e;
+  body[data-skin="arctic"]{
+    --bg:#aebac4; --ink:#1b242e; --muted:#5f7182; --line:rgba(30,45,60,.32);
+    --cabinet:repeating-linear-gradient(0deg,rgba(70,95,120,.05) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#f2f5f8,#dde5ec 55%,#c9d4df);
+    --btn:linear-gradient(180deg,#3d4854,#28313b); --btn-ink:#eef3f7; --face:#e4ebf1;
+    --lcd-bg:linear-gradient(180deg,#14181d,#090c0f); --lcd-ink:#eef4f9; --lcd-dim:#8496a8;
+    --viz1:#ff7a2e; --viz2:#d94a12;
   }
-  body[data-skin="neon"]{
-    --bg:#030308; --cabinet:linear-gradient(180deg,#101024,#08081a);
-    --face:#0b0b1e; --ink:#e8f6ff; --muted:#8b93c9; --accent:#ff2e88; --accent2:#00e5ff;
-    --lcd-bg:#050514; --lcd-ink:#00e5ff; --lcd-dim:#3d5a99;
-    --dial-bg:#050514; --dial-ink:#7fd8ff;
-    --btn:linear-gradient(180deg,#1a1a42,#10102c); --btn-ink:#e8f6ff; --line:#2a2a5e;
-    --radius:24px; --font:"Chakra Petch","IBM Plex Mono",monospace; --display:"Chakra Petch",sans-serif;
-    --cab-shadow:0 0 0 1px #2a2a5e, 0 0 46px rgba(0,229,255,.2), 0 0 90px rgba(255,46,136,.14);
-    --btn-shadow:0 0 0 1px #34346e, 0 0 16px rgba(0,229,255,.22);
-    --btn-press:inset 0 0 18px rgba(0,229,255,.35), 0 0 0 1px #00e5ff;
-    --viz1:#00e5ff; --viz2:#ff2e88;
+  body[data-skin="desert"]{
+    --bg:#b39468; --ink:#342810; --muted:#7d6a45; --line:rgba(70,52,20,.4);
+    --cabinet:repeating-linear-gradient(45deg,rgba(90,66,30,.045) 0 2px,transparent 2px 5px),
+      linear-gradient(180deg,#dec39a,#cdb083 55%,#bfa071);
+    --btn:linear-gradient(180deg,#4d3f2d,#362b1f); --btn-ink:#f4e9d3; --face:#dcc49c;
+    --lcd-bg:linear-gradient(180deg,#16130e,#0b0a07); --lcd-ink:#f6efdd; --lcd-dim:#9a8c6c;
+    --viz1:#e2572b; --viz2:#8a4b12;
   }
-  body[data-skin="ember"]{
-    --bg:#eeeedd; --cabinet:#f7f6e9; --face:#eeeedd;
-    --ink:#221111; --muted:#7a5a4a; --accent:#bb5533; --accent2:#dd7744;
-    --lcd-bg:#221111; --lcd-ink:#eeeedd; --lcd-dim:#c99b83;
-    --dial-bg:#eeeedd; --dial-ink:#221111;
-    --btn:#eeeedd; --btn-ink:#221111; --line:#221111;
-    --radius:28px; --font:"Archivo",sans-serif; --display:"Archivo",sans-serif;
-    --cab-shadow:none; --btn-shadow:none; --btn-press:inset 0 0 0 2px #221111;
-    --viz1:#bb5533; --viz2:#dd7744;
+  body[data-skin="steel"]{
+    --bg:#232b34; --ink:#e7eef4; --muted:#9db0c1; --line:rgba(0,0,0,.5);
+    --cabinet:repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#4d5a69,#39434f 55%,#2d353f);
+    --btn:linear-gradient(180deg,#333e4a,#222a33); --btn-ink:#e9f0f6; --face:#333e49;
+    --lcd-bg:linear-gradient(180deg,#10151b,#070a0e); --lcd-ink:#eef5fb; --lcd-dim:#7e93a8;
+    --viz1:#ffb02e; --viz2:#ff6a26;
   }
-  body[data-skin="ember"] .radio{ border:2.5px solid var(--ink); }
-  body[data-skin="ember"] .preset, body[data-skin="ember"] .side-btn,
-  body[data-skin="ember"] .icon-btn, body[data-skin="ember"] .dial,
-  body[data-skin="ember"] .art{ border:2px solid var(--ink); }
+  body[data-skin="walnut"]{
+    --bg:#2a1a0e; --ink:#f0e2ca; --muted:#c2a37c; --line:rgba(0,0,0,.55);
+    --cabinet:linear-gradient(180deg,rgba(255,220,170,.10),transparent 30%,rgba(0,0,0,.28)),
+      repeating-linear-gradient(90deg,#5d3b21 0 13px,#4a2d17 13px 25px,#684527 25px 39px,#51331c 39px 53px,#5a3820 53px 71px);
+    --btn:linear-gradient(180deg,#41301f,#2c1f13); --btn-ink:#f2e6cf; --face:#3c2817;
+    --lcd-bg:linear-gradient(180deg,#14110d,#090807); --lcd-ink:#f6eeda; --lcd-dim:#9c8a6c;
+    --viz1:#f0a832; --viz2:#e2572b;
+  }
+  body[data-skin="milspec"]{
+    --bg:#2e3324; --ink:#edf0df; --muted:#b0b598; --line:rgba(0,0,0,.5);
+    --cabinet:repeating-linear-gradient(45deg,rgba(255,255,240,.022) 0 2px,transparent 2px 5px),
+      linear-gradient(180deg,#5a6049,#454b37 55%,#383e2c);
+    --btn:linear-gradient(180deg,#3e4433,#2a2e21); --btn-ink:#eef1de; --face:#424837;
+    --lcd-bg:linear-gradient(180deg,#12140c,#080906); --lcd-ink:#e8f2c9; --lcd-dim:#828f63;
+    --viz1:#ffb02e; --viz2:#ff6a26;
+  }
 
-  /* ---------- CABINET: exactly one screen ---------- */
+  /* ---------- FACEPLATE: exactly one screen ---------- */
   .radio {
+    --rpad:clamp(14px,4vw,22px);
     width:min(540px, 100%); height:min(880px, calc(100dvh - var(--pad-top) - var(--pad-bottom)));
-    background:var(--cabinet); border:1px solid var(--line); border-radius:var(--radius);
-    box-shadow:var(--cab-shadow); position:relative;
-    display:flex; flex-direction:column; gap:clamp(6px,1.4cqh,14px); container-type:size;
-    padding:clamp(10px,2cqh,20px) clamp(14px,4vw,22px);
+    background:var(--cabinet); border:1px solid var(--line); border-radius:26px;
+    box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -16px 30px rgba(0,0,0,.28);
+    position:relative; container-type:size;
+    display:flex; flex-direction:column; gap:clamp(5px,1.15cqh,11px);
+    padding:clamp(10px,1.9cqh,18px) var(--rpad) clamp(8px,1.5cqh,14px);
   }
   .radio::before, .radio::after{ /* corner screws */
-    content:""; position:absolute; width:10px; height:10px; border-radius:50%; top:10px;
-    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.75),rgba(0,0,0,.55) 72%);
-    box-shadow:inset 0 0 2px rgba(0,0,0,.8); pointer-events:none;
+    content:""; position:absolute; width:10px; height:10px; border-radius:50%; top:10px; z-index:3;
+    background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.8),rgba(0,0,0,.6) 72%);
+    box-shadow:inset 0 0 2px rgba(0,0,0,.85), 0 1px 1px rgba(255,255,255,.25); pointer-events:none;
   }
   .radio::before{ left:10px; } .radio::after{ right:10px; }
+  .seam{ flex:none; border:none; margin:0 calc(-1 * var(--rpad));
+    border-top:1px solid rgba(0,0,0,.38); box-shadow:0 1px 0 rgba(255,255,255,.18); }
+  .silk{ font-size:9px; font-weight:800; letter-spacing:.26em; text-transform:uppercase;
+    color:var(--muted); text-align:center; }
+  .silk-row{ display:flex; justify-content:space-between; align-items:baseline; }
+  .silk-row .silk{ text-align:left; }
+
+  /* moulded-button recipe shared by every control */
+  .mould{ background:var(--btn); color:var(--btn-ink); border:1px solid rgba(0,0,0,.5);
+    box-shadow:0 4px 0 rgba(0,0,0,.55), 0 7px 14px rgba(0,0,0,.28),
+      inset 0 1px 0 rgba(255,255,255,.28), inset 0 -9px 13px rgba(0,0,0,.3);
+    transition:transform .05s ease, box-shadow .05s ease; }
+  .mould:active{ transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(0,0,0,.55), 0 2px 5px rgba(0,0,0,.3),
+      inset 0 2px 7px rgba(0,0,0,.5), inset 0 -4px 8px rgba(0,0,0,.25); }
 
   /* top strip */
-  .top{ display:flex; align-items:center; gap:8px; flex:none; padding:0 12px; }
-  .brand{ flex:1; min-width:0; line-height:1.05; }
-  .brand .name{ font-family:var(--display); font-weight:900; text-transform:uppercase; letter-spacing:.03em;
-    font-size:clamp(15px,4.4vw,23px); white-space:nowrap; }
-  .brand .name .fm{ color:var(--accent); }
-  .brand .sub{ font-size:9px; letter-spacing:.18em; white-space:nowrap; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:2px; }
-  body[data-skin="neon"] .brand .name{ text-shadow:0 0 16px rgba(0,229,255,.65); }
-  .onair{ display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--muted); transition:color .25s ease; }
-  .onair.live{ color:#e02314; text-shadow:0 0 12px rgba(255,42,26,.55); }
-  .dot{ width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
-  .dot.live{ background:#ff2a1a; box-shadow:0 0 10px #ff2a1a, 0 0 22px rgba(255,42,26,.6); animation:pulse 1.4s infinite; }
-  #lcdState.live{ color:#e02314; text-shadow:0 0 10px rgba(255,42,26,.45); }
-  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
-  .icon-btn{ width:40px; height:40px; min-height:40px; flex:none; display:grid; place-items:center;
-    border:1px solid var(--line); border-radius:50%; background:var(--btn); color:var(--btn-ink); box-shadow:var(--btn-shadow); }
-  .icon-btn svg{ width:21px; height:21px; display:block; }
-  .icon-btn:active{ transform:scale(.92); }
-  .guide-btn{ width:auto; padding:0 11px; border-radius:999px; font-size:10.5px; font-weight:900; letter-spacing:.16em; }
-  @media (max-width:520px){ .onair span:last-child{ display:none; } .top{ padding:0 4px; gap:6px; } }
+  .top{ display:flex; align-items:center; gap:9px; flex:none; padding:0 14px; }
+  .brand{ flex:1; min-width:0; line-height:1.08; overflow:hidden; }
+  .brand .name{ font-weight:900; text-transform:uppercase; letter-spacing:.04em;
+    font-size:clamp(13.5px,3.9vw,22px); white-space:nowrap; }
+  .brand .name .fm{ color:#e85a1e; }
+  .brand .sub{ font-size:8.5px; letter-spacing:.2em; white-space:nowrap; text-transform:uppercase;
+    color:var(--muted); font-weight:700; margin-top:2px; }
+  .onair{ display:flex; align-items:center; gap:7px; font-size:9.5px; font-weight:800;
+    letter-spacing:.16em; color:var(--muted); transition:color .25s ease; }
+  .onair.live{ color:#e02314; }
+  .bars{ display:flex; align-items:flex-end; gap:2px; height:13px; }
+  .bars i{ width:3.5px; border-radius:1px; background:var(--muted); opacity:.45; }
+  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}
+  .bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:13px}
+  .onair.live .bars i{ background:#ff5a1f; opacity:1; }
+  .dot{ width:12px; height:12px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 45%),#4a1512;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.8), 0 1px 1px rgba(255,255,255,.2); }
+  .dot.live{ background:radial-gradient(circle at 35% 30%,#ffd9d2,#ff2a1a 55%,#b30f04);
+    box-shadow:0 0 10px #ff2a1a, 0 0 24px rgba(255,42,26,.65); animation:pulse 1.4s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+  .icon-btn{ height:40px; min-height:40px; flex:none; display:grid; place-items:center;
+    border-radius:9px; padding:0 11px; }
+  .icon-btn svg{ width:20px; height:20px; display:block; }
+  .guide-btn{ font-size:10.5px; font-weight:900; letter-spacing:.18em; }
+  .guide-btn::after{ content:""; width:6px; height:6px; border-radius:50%; margin-left:7px;
+    background:#ff6a26; box-shadow:0 0 7px rgba(255,106,38,.9); }
+  .guide-btn{ display:flex; align-items:center; }
+  @media (max-width:520px){ .onair #airLbl{ display:none; } .top{ padding:0 2px; gap:6px; } .icon-btn{ padding:0 8px; } }
   @media (prefers-reduced-motion: reduce){ .dot.live{animation:none} }
 
-  /* ---------- FREQUENCY DIAL ---------- */
-  .dial{ flex:none; position:relative; height:clamp(44px,7.5cqh,68px); border-radius:10px; overflow:hidden;
-    background:var(--dial-bg); color:var(--dial-ink); border:1px solid var(--line);
-    box-shadow:inset 0 2px 10px rgba(0,0,0,.35); font-family:"IBM Plex Mono",monospace;
-    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
-  .dial:active{ cursor:grabbing; }
-  .dial:focus-visible{ outline:3px solid var(--accent2); outline-offset:2px; }
-  .dial .scale{ position:absolute; inset:0; pointer-events:none; }
-  .tick{ position:absolute; bottom:15px; width:1.5px; height:12px; background:currentColor; opacity:.5; transform:translateX(-50%); }
-  .tick.major{ height:21px; opacity:.9; width:2px; }
-  .dial-hint{ position:absolute; left:0; right:0; bottom:2px; text-align:center; font-size:8px; font-weight:700;
-    letter-spacing:.34em; opacity:.55; pointer-events:none; }
-  .dial.dragging .needle{ transition:none; }
-  .stn-mark{ position:absolute; top:5px; width:7px; height:7px; border-radius:50%; background:var(--accent);
-    transform:translateX(-50%); opacity:.55; box-shadow:0 0 0 2px rgba(0,0,0,.12); }
-  .needle{ position:absolute; top:0; bottom:0; width:3px; margin-left:-1.5px; background:var(--accent);
-    box-shadow:0 0 8px var(--accent); transition:left .55s cubic-bezier(.3,1.4,.4,1); z-index:2; }
-  .needle::after{ content:""; position:absolute; top:0; left:50%; transform:translateX(-50%);
-    border:6px solid transparent; border-top:8px solid var(--accent); }
-  @media (prefers-reduced-motion: reduce){ .needle{transition:none} }
-
-  /* ---------- LCD READOUT ---------- */
-  .lcd{ flex:none; background:var(--lcd-bg); color:var(--lcd-ink); border-radius:10px;
-    padding:clamp(8px,1.6cqh,14px) 14px clamp(7px,1.3cqh,12px);
-    font-family:"IBM Plex Mono",ui-monospace,monospace; box-shadow:inset 0 2px 14px rgba(0,0,0,.4); }
-  body[data-skin="neon"] .lcd{ text-shadow:0 0 8px rgba(0,229,255,.8); }
-  body[data-skin="hifi"] .lcd{ text-shadow:0 0 7px rgba(125,255,176,.55); }
+  /* ---------- LCD in recessed bezel ---------- */
+  .bezel{ flex:none; border-radius:17px; padding:7px;
+    background:linear-gradient(180deg,#333336,#101011 30%,#1d1d1f);
+    box-shadow:inset 0 2px 6px rgba(255,255,255,.22), inset 0 -3px 8px rgba(0,0,0,.8),
+      0 3px 0 rgba(0,0,0,.35), 0 10px 22px rgba(0,0,0,.3); }
+  .lcd{ position:relative; overflow:hidden; background:var(--lcd-bg); color:var(--lcd-ink);
+    border-radius:11px; padding:clamp(8px,1.5cqh,13px) 14px clamp(7px,1.2cqh,11px);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    box-shadow:inset 0 3px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.4); }
+  .lcd::after{ content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(112deg,rgba(255,255,255,.15),rgba(255,255,255,.03) 34%,transparent 52%); }
   .lcd .row1{ display:flex; justify-content:space-between; gap:10px; font-size:10.5px; font-weight:700; letter-spacing:.15em; }
+  #lcdState.live{ color:#ff3b26; text-shadow:0 0 10px rgba(255,59,38,.55); }
   .lcd .freq-line{ display:flex; align-items:baseline; gap:10px; margin-top:1px; }
-  .lcd .freq{ font-size:clamp(23px,4.4cqh,37px); font-weight:700; line-height:1; white-space:nowrap; flex:none; }
+  .lcd .freq{ font-size:clamp(23px,4.3cqh,36px); font-weight:700; line-height:1; white-space:nowrap; flex:none; }
   .lcd .freq small{ font-size:12px; color:var(--lcd-dim); letter-spacing:.1em; }
   .lcd .show{ flex:1; text-align:right; font-size:11px; font-weight:700; letter-spacing:.11em; text-transform:uppercase;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lcd .ep{ font-size:14px; line-height:1.3; margin-top:4px; font-weight:500; min-height:2.6em;
+  .lcd .ep{ font-size:13.5px; line-height:1.3; margin-top:4px; font-weight:500; min-height:2.6em;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .lcd .chapter{ font-size:12px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:1.35em; }
   .lcd .chapter b{ letter-spacing:.1em; font-size:10px; }
   .lcd .meta{ display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--lcd-dim);
     margin-top:6px; border-top:1px dashed var(--lcd-dim); padding-top:5px; }
-  .progress{ height:5px; background:rgba(0,0,0,.25); border-radius:99px; margin-top:7px; overflow:hidden; }
-  .progress i{ display:block; height:100%; width:0%; background:var(--accent); border-radius:99px; }
+  .progress{ height:9px; background:rgba(128,128,128,.28); margin-top:7px; overflow:hidden;
+    -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);
+    mask-image:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px); }
+  .progress i{ display:block; height:100%; width:0%; background:var(--lcd-ink); }
 
-  /* ---------- ARTWORK + SPECTRUM (shrinks on short screens) ---------- */
-  .mid{ flex:1 1 auto; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:14px; }
-  .art{ position:relative; width:clamp(84px,20cqh,225px); aspect-ratio:1; max-width:58vw; max-height:100%; flex:none;
-    border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000;
-    box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08); }
+  /* ---------- STATION PRESET TILES ---------- */
+  .preset-block{ flex:none; display:flex; flex-direction:column; gap:5px; }
+  .presets{ display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
+  .preset{ min-height:clamp(52px,8.2cqh,66px); padding:8px 9px 7px; border-radius:9px;
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; text-align:left; }
+  .preset .led{ width:7px; height:7px; border-radius:50%; margin-bottom:6px; flex:none;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),transparent 50%),rgba(0,0,0,.65);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.9); }
+  .preset .n{ font-weight:900; text-transform:uppercase; font-size:10.5px; letter-spacing:.05em; line-height:1.12; }
+  .preset .f{ font-family:"IBM Plex Mono",monospace; font-size:8.5px; font-weight:500;
+    opacity:.62; margin-top:3px; white-space:nowrap; }
+  .preset[aria-pressed="true"]{ transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(0,0,0,.55), inset 0 3px 9px rgba(0,0,0,.55), inset 0 -3px 7px rgba(0,0,0,.3); }
+  .preset[aria-pressed="true"] .led{
+    background:radial-gradient(circle at 35% 30%,#ffe2c4,#ff6a26 58%,#c23c08);
+    box-shadow:0 0 8px rgba(255,106,38,.95), 0 0 18px rgba(255,106,38,.5); }
+
+  /* ---------- ARTWORK + SPECTRUM ---------- */
+  .mid{ flex:1 1 auto; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:16px; }
+  .art{ position:relative; height:min(100%, clamp(76px,19cqh,168px)); width:auto; aspect-ratio:1; max-width:56vw; flex:none;
+    border-radius:10px; overflow:hidden; border:1px solid rgba(0,0,0,.55); background:#000;
+    box-shadow:0 5px 0 rgba(0,0,0,.4), 0 14px 28px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.1); }
   .mosaic{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr); }
   .mosaic img{ width:100%; height:100%; object-fit:cover; display:block; }
   .art img.main{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
@@ -206,76 +231,113 @@
   .art.playing img.main{ display:block; background:var(--face); }
   a.art{ display:block; text-decoration:none; }
   a.art[href]{ cursor:pointer; }
-  a.art[href]:active{ transform:scale(.985); }
+  a.art[href]:active{ transform:translateY(2px); }
   .open-badge{ position:absolute; right:8px; bottom:8px; z-index:2; display:none; pointer-events:none;
     background:rgba(10,8,6,.72); color:#fff7e8; border:1px solid rgba(255,247,232,.35);
     font-size:9px; font-weight:900; letter-spacing:.18em; padding:5px 8px 5px 10px; border-radius:999px;
     backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
   .art.playing .open-badge{ display:block; }
-  .show-row a.thumb-link{ flex:none; display:block; border-radius:10px; }
-  .show-row a.thumb-link:active{ transform:scale(.94); }
   .viz-col{ flex:1; min-width:0; max-width:170px; display:flex; flex-direction:column; gap:5px; }
-  .viz-lbl{ font-size:9px; font-weight:900; letter-spacing:.22em; color:var(--muted); display:flex; justify-content:space-between; }
-  #viz{ width:100%; height:clamp(30px,6cqh,56px); display:block; }
+  .viz-lbl{ font-size:9px; font-weight:800; letter-spacing:.24em; color:var(--muted); display:flex; justify-content:space-between; }
+  #viz{ width:100%; height:clamp(30px,6cqh,54px); display:block; }
   @media (max-width:380px){ .viz-col{ display:none; } .art{ max-width:72vw; } }
 
-  /* ---------- TRANSPORT ---------- */
-  .transport{ flex:none; display:flex; align-items:center; justify-content:center; gap:clamp(12px,5vw,26px); }
-  .side-btn{ width:clamp(78px,23vw,104px); height:clamp(48px,7.5cqh,64px); border-radius:14px;
-    background:var(--btn); color:var(--btn-ink); border:1px solid var(--line); box-shadow:var(--btn-shadow);
-    font-weight:900; letter-spacing:.05em; font-size:13px; line-height:1.15; padding:6px 4px; }
-  .side-btn small{ display:block; font-size:8.5px; font-weight:700; letter-spacing:.15em; opacity:.65; margin-top:3px; }
-  .side-btn:active{ box-shadow:var(--btn-press); transform:translateY(2px); }
-  .side-btn[disabled]{ opacity:.4; cursor:not-allowed; }
-  .play-wrap{ display:flex; flex-direction:column; align-items:center; gap:5px; }
-  .play-btn{ width:clamp(76px,14cqh,112px); height:clamp(76px,14cqh,112px); min-height:76px; border-radius:50%;
-    background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.5), rgba(255,255,255,0) 42%), var(--accent);
-    color:#fff; border:1px solid var(--line); display:grid; place-items:center;
-    box-shadow:0 7px 0 rgba(0,0,0,.45), 0 16px 34px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.5), inset 0 -10px 18px rgba(0,0,0,.28); }
-  body[data-skin="neon"] .play-btn{ box-shadow:0 0 30px rgba(255,46,136,.6), inset 0 -10px 18px rgba(0,0,0,.35); }
-  body[data-skin="ember"] .play-btn{ border:2.5px solid var(--ink); color:#eeeedd; }
-  .play-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 rgba(0,0,0,.45), inset 0 -6px 14px rgba(0,0,0,.3); }
-  .play-btn .icon{ font-size:clamp(28px,5cqh,40px); line-height:1; margin-left:4px; }
-  .play-btn.playing .icon{ margin-left:0; }
-  .play-lbl{ font-size:10px; font-weight:900; letter-spacing:.2em; color:var(--muted); }
+  /* ---------- TUNER: knurled knob flanked by chunky keys ---------- */
+  .tuner-block{ flex:none; display:flex; flex-direction:column; gap:4px; }
+  .transport{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(10px,4vw,22px); }
+  .side-col{ display:flex; flex-direction:column; gap:5px; }
+  .side-btn{ width:100%; height:clamp(52px,8.4cqh,66px); border-radius:10px;
+    font-weight:900; letter-spacing:.06em; font-size:14px; line-height:1.15; padding:6px 4px; }
+  .side-btn small{ display:block; font-size:8.5px; font-weight:700; letter-spacing:.16em; opacity:.62; margin-top:3px; }
+  .side-btn[disabled]{ opacity:.45; cursor:not-allowed; }
+  #btnTopic{ color:#3a1c00; border-color:rgba(90,45,0,.6);
+    background:linear-gradient(180deg,#ffd98a,#ffb02e 45%,#f08c0a);
+    box-shadow:0 4px 0 rgba(120,60,0,.65), 0 8px 18px rgba(240,140,10,.35),
+      inset 0 1px 0 rgba(255,255,255,.75), inset 0 -10px 14px rgba(160,80,0,.4); }
+  #btnTopic:active{ box-shadow:0 1px 0 rgba(120,60,0,.65), inset 0 3px 9px rgba(140,70,0,.55); }
+  .dial{ position:relative; flex:none; width:clamp(104px,17cqh,148px); aspect-ratio:1; border-radius:50%;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    background:radial-gradient(circle at 50% 42%,#2c2c2e,#131314 72%);
+    box-shadow:0 12px 26px rgba(0,0,0,.5), 0 4px 0 rgba(0,0,0,.45),
+      inset 0 2px 3px rgba(255,255,255,.28), inset 0 -8px 16px rgba(0,0,0,.7); }
+  .dial:active{ cursor:grabbing; }
+  .dial .scale, .dial .needle{ display:none; }
+  .rotor{ position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg,#434345 0deg 2.6deg,#161617 2.6deg 5.2deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 0 62%,#000 63%);
+    mask-image:radial-gradient(circle,transparent 0 62%,#000 63%);
+    transition:transform .22s cubic-bezier(.3,1.3,.4,1); }
+  .dial.dragging .rotor{ transition:none; }
+  @media (prefers-reduced-motion: reduce){ .rotor{transition:none} }
+  .knob-face{ position:absolute; inset:11.5%; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 38% 30%,#333335,#171718 62%,#0e0e0f);
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.75),
+      0 2px 6px rgba(0,0,0,.6); }
+  .knob-ticks{ position:absolute; inset:11.5%; border-radius:50%; pointer-events:none;
+    background:repeating-conic-gradient(from -1deg,rgba(255,110,40,.9) 0deg 1.6deg,transparent 1.6deg 30deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 0 74%,#000 75%,#000 88%,transparent 89%);
+    mask-image:radial-gradient(circle,transparent 0 74%,#000 75%,#000 88%,transparent 89%); }
+  .knob-notch{ position:absolute; left:50%; top:3.5%; width:5px; height:11%; margin-left:-2.5px;
+    border-radius:3px; background:#ff6a26; box-shadow:0 0 8px rgba(255,106,38,.85); }
+  .knob-centre{ position:absolute; inset:30%; border-radius:50%; pointer-events:none;
+    display:grid; place-items:center; font-weight:900; font-size:14px; letter-spacing:.08em; color:#33150a;
+    background:radial-gradient(circle at 35% 28%,#ffc08a,#ff6a26 52%,#d9480f 88%);
+    box-shadow:0 4px 0 rgba(120,45,0,.7), 0 0 26px rgba(255,106,38,.45),
+      inset 0 2px 3px rgba(255,255,255,.65), inset 0 -8px 13px rgba(150,50,0,.5); }
+  .dial:active .knob-centre{ transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(120,45,0,.7), 0 0 20px rgba(255,106,38,.4), inset 0 3px 8px rgba(150,50,0,.55); }
 
-  /* ---------- STATION PRESETS ---------- */
-  .presets{ flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
-  .preset{ min-height:clamp(46px,7.5cqh,62px); padding:6px 2px; border-radius:11px; text-align:center;
-    background:var(--btn); color:var(--btn-ink); border:1px solid var(--line); box-shadow:var(--btn-shadow);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
-  .preset .f{ font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:700; opacity:.75; }
-  .preset .n{ font-family:var(--display); font-weight:900; text-transform:uppercase; font-size:10px; letter-spacing:.04em; line-height:1.1; }
-  .preset:active{ transform:translateY(2px); }
-  .preset[aria-pressed="true"]{ background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--btn-press); transform:translateY(2px); }
-  body[data-skin="ember"] .preset[aria-pressed="true"]{ color:#eeeedd; }
-  body[data-skin="hifi"] .preset[aria-pressed="true"]{ background:#191b1d; }
+  /* ---------- LIVE PLAY bar in recessed tray ---------- */
+  .play-tray{ flex:none; border-radius:16px; padding:6px;
+    background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.32));
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.2); }
+  .play-btn{ width:100%; height:clamp(50px,7.6cqh,60px); min-height:50px; border-radius:11px;
+    display:flex; align-items:center; justify-content:center; gap:12px; color:#fff;
+    border:1px solid rgba(90,8,4,.7);
+    background:linear-gradient(180deg,#ff7a66,#e83a26 42%,#c41f10 78%,#a81508);
+    box-shadow:0 5px 0 rgba(90,8,4,.85), 0 12px 24px rgba(200,30,16,.35),
+      inset 0 1px 0 rgba(255,255,255,.55), inset 0 -12px 16px rgba(120,10,4,.45);
+    transition:transform .05s ease, box-shadow .05s ease; }
+  .play-btn:active{ transform:translateY(4px);
+    box-shadow:0 1px 0 rgba(90,8,4,.85), inset 0 4px 12px rgba(120,10,4,.6); }
+  .play-btn .pwr-led{ width:9px; height:9px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 50%),rgba(90,10,4,.8);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.7); }
+  .play-btn.playing .pwr-led{ background:radial-gradient(circle at 35% 30%,#fff,#ffb3a6 60%,#ff5a3c);
+    box-shadow:0 0 9px rgba(255,180,160,.95); }
+  .play-btn .icon{ font-size:19px; line-height:1; }
+  .play-lbl{ font-size:15px; font-weight:900; letter-spacing:.22em; }
+
+  /* speaker grille */
+  .grille{ flex:none; height:15px; opacity:.55;
+    background-image:radial-gradient(circle,rgba(0,0,0,.75) 1.7px,rgba(255,255,255,.14) 1.9px,transparent 2.3px);
+    background-size:11px 7.5px; background-position:center; }
 
   /* ---------- GUIDE OVERLAY ---------- */
-  .guide{ position:fixed; inset:0; z-index:60; background:var(--bg); color:var(--ink);
+  .guide{ position:fixed; inset:0; z-index:60; background:var(--cabinet); color:var(--ink);
     transform:translateY(102%); transition:transform .32s ease; display:flex; flex-direction:column;
     visibility:hidden; }
   .guide.open{ transform:translateY(0); visibility:visible; }
   @media (prefers-reduced-motion: reduce){ .guide{transition:none} }
   .guide-head{ flex:none; display:flex; align-items:center; gap:12px; max-width:640px; width:100%; margin:0 auto;
     padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
-  .guide-head h2{ flex:1; margin:0; font-family:var(--display); font-weight:900; text-transform:uppercase;
-    font-size:20px; letter-spacing:.05em; }
-  .guide-head h2 span{ color:var(--accent); }
+  .guide-head h2{ flex:1; margin:0; font-weight:900; text-transform:uppercase; font-size:20px; letter-spacing:.05em; }
+  .guide-head h2 span{ color:#e85a1e; }
   .guide-scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; width:100%; max-width:640px; margin:0 auto;
     padding:4px max(16px, env(safe-area-inset-right, 0px)) calc(26px + var(--pad-bottom)) max(16px, env(safe-area-inset-left, 0px)); }
   .g-station{ margin-top:20px; }
-  .g-station h3{ margin:0 0 2px; font-family:var(--display); text-transform:uppercase; font-weight:900; font-size:14px; letter-spacing:.06em; }
-  .g-station h3 .f{ color:var(--accent); font-family:"IBM Plex Mono",monospace; font-size:12px; margin-right:8px; }
+  .g-station h3{ margin:0 0 2px; text-transform:uppercase; font-weight:900; font-size:14px; letter-spacing:.06em; }
+  .g-station h3 .f{ color:#e85a1e; font-family:"IBM Plex Mono",monospace; font-size:12px; margin-right:8px; }
   .show-row{ display:flex; align-items:center; gap:11px; padding:10px 0; border-top:1px solid var(--line); }
-  .show-row .thumb{ width:50px; height:50px; border-radius:10px; object-fit:cover; flex:none; border:1px solid var(--line); }
+  .show-row .thumb{ width:50px; height:50px; border-radius:9px; object-fit:cover; flex:none; border:1px solid rgba(0,0,0,.4); }
+  .show-row a.thumb-link{ flex:none; display:block; border-radius:9px; }
+  .show-row a.thumb-link:active{ transform:translateY(2px); }
   .show-row .info{ flex:1; min-width:0; }
   .show-row .name{ font-weight:800; font-size:15px; line-height:1.25; }
   .show-row .sub{ font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
-  .fav-star{ color:var(--accent); margin-left:5px; }
-  .tune-btn{ flex:none; min-height:42px; padding:8px 13px; border-radius:999px; background:var(--btn); color:var(--btn-ink);
-    border:1px solid var(--line); box-shadow:var(--btn-shadow); font-size:11.5px; font-weight:900; letter-spacing:.08em; }
-  .tune-btn:active{ background:var(--accent); color:#fff; }
+  .fav-star{ color:#e85a1e; margin-left:5px; }
+  .tune-btn{ flex:none; min-height:42px; padding:8px 13px; border-radius:9px;
+    font-size:11.5px; font-weight:900; letter-spacing:.08em; }
 
   /* ---------- in-app browser escape banner (WhatsApp etc.) ---------- */
   .escape{ display:none; width:min(540px,100%); flex:none; align-items:center; gap:10px;
@@ -290,21 +352,22 @@
   .escape .how{ display:none; margin-top:3px; opacity:.85; }
   .escape.expanded .how{ display:block; }
   .escape .acts{ display:flex; flex-direction:column; gap:6px; flex:none; }
-  .escape .open-btn, .escape .copy-btn{ background:var(--accent); color:#fff; font-weight:800;
-    font-size:11.5px; letter-spacing:.06em; padding:9px 12px; border-radius:999px; min-height:0; white-space:nowrap; }
-  .escape .copy-btn{ display:none; background:transparent; color:var(--lcd-ink);
-    border:1.5px solid currentColor; }
+  .escape .open-btn, .escape .copy-btn{ background:#e85a1e; color:#fff; font-weight:800;
+    font-size:11.5px; letter-spacing:.06em; padding:9px 12px; border-radius:9px; min-height:0; white-space:nowrap; }
+  .escape .copy-btn{ display:none; background:transparent; color:var(--lcd-ink); border:1.5px solid currentColor; }
   .escape.expanded .copy-btn{ display:block; }
   .escape .x{ flex:none; align-self:flex-start; font-size:16px; line-height:1; padding:4px 6px; min-height:0; opacity:.75; }
   .toast{ position:fixed; left:50%; bottom:calc(10px + var(--pad-bottom));
-    transform:translate(-50%,16px); z-index:80; padding:10px 18px; border-radius:999px; background:var(--lcd-bg); color:var(--lcd-ink);
-    font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; opacity:0; pointer-events:none;
-    transition:opacity .25s ease, transform .25s ease; box-shadow:0 12px 32px rgba(0,0,0,.4); white-space:nowrap; }
+    transform:translate(-50%,16px); z-index:80; padding:10px 18px; border-radius:9px;
+    background:var(--btn); color:var(--btn-ink); border:1px solid rgba(0,0,0,.5);
+    box-shadow:0 5px 0 rgba(0,0,0,.5), 0 14px 30px rgba(0,0,0,.4);
+    font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; white-space:nowrap; }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
   .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 </style>
 </head>
-<body data-skin="classic">
+<body data-skin="iron">
 
 <div class="escape" id="escapeBanner" role="note">
   <div class="msg">
@@ -323,33 +386,33 @@
   <div class="top">
     <div class="brand">
       <div class="name">Podcast <span class="fm">Radio</span></div>
-      <div class="sub">Janmesh's dial · FM</div>
+      <div class="sub">Janmesh's dial &middot; FM</div>
     </div>
-    <div class="onair"><span class="dot" id="airDot"></span><span id="airLbl">STANDBY</span></div>
-    <button class="icon-btn guide-btn" id="btnGuide" aria-label="Open programme guide">GUIDE</button>
-    <button class="icon-btn" id="btnEye" aria-label="Shuffle theme" title="Shuffle theme">
+    <div class="onair"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="dot" id="airDot"></span><span id="airLbl">STANDBY</span></div>
+    <button class="icon-btn guide-btn mould" id="btnGuide" aria-label="Open programme guide">GUIDE</button>
+    <button class="icon-btn mould" id="btnEye" aria-label="Shuffle chassis finish" title="Shuffle chassis finish">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>
     </button>
   </div>
 
-  <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Tuning dial. Drag left or right, or use arrow keys, to tune between stations."
-       aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="All Stations">
-    <div class="scale" id="dialScale"></div>
-    <div class="needle" id="needle"></div>
-    <div class="dial-hint" aria-hidden="true">&#9666; TUNE &#9656;</div>
-  </div>
-
-  <div class="lcd">
-    <div class="row1"><span id="lcdStation">ALL STATIONS</span><span id="lcdState">● STANDBY</span></div>
+  <div class="bezel"><div class="lcd">
+    <div class="row1"><span id="lcdStation">ALL STATIONS</span><span id="lcdState">&#9679; STANDBY</span></div>
     <div class="freq-line">
       <span class="freq"><span id="lcdFreq">87.5</span> <small>MHz</small></span>
       <span class="show" id="lcdShow">12 shows</span>
     </div>
-    <div class="ep" id="lcdEp">Press play. The radio picks the episode — and drops you at a fresh topic.</div>
+    <div class="ep" id="lcdEp">Press play. The radio picks the episode &mdash; and drops you at a fresh topic.</div>
     <div class="chapter" id="lcdChapter"></div>
     <div class="meta"><span id="lcdTime">--:-- / --:--</span><span id="lcdJump"></span></div>
     <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  </div></div>
+
+  <div class="preset-block">
+    <div class="silk-row"><span class="silk">Station presets</span><span class="silk">FM</span></div>
+    <nav class="presets" id="presets" aria-label="Station presets"></nav>
   </div>
+
+  <hr class="seam" aria-hidden="true" />
 
   <div class="mid">
     <a class="art" id="stage" target="_blank" rel="noopener" aria-label="Open this podcast">
@@ -363,23 +426,44 @@
     </div>
   </div>
 
-  <div class="transport">
-    <button class="side-btn" id="btnScan">⏭ SCAN<small>NEXT EPISODE</small></button>
-    <div class="play-wrap">
-      <button class="play-btn" id="btnPlay" aria-label="Play"><span class="icon" id="playIcon">▶</span></button>
-      <span class="play-lbl" id="playLbl">LIVE PLAY</span>
+  <hr class="seam" aria-hidden="true" />
+
+  <div class="tuner-block">
+    <div class="silk">Station tuner &middot; drag the knob</div>
+    <div class="transport">
+      <div class="side-col">
+        <span class="silk">Random</span>
+        <button class="side-btn mould" id="btnScan">&#9197; SCAN<small>NEXT EPISODE</small></button>
+      </div>
+      <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Station tuner knob. Drag left or right, or use arrow keys, to tune between stations. Press the centre to play or pause."
+           aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="All Stations">
+        <div class="scale" id="dialScale"></div>
+        <div class="needle" id="needle"></div>
+        <div class="knob-face" aria-hidden="true"></div>
+        <div class="knob-ticks" aria-hidden="true"></div>
+        <div class="rotor" id="knobRotor" aria-hidden="true"><span class="knob-notch"></span></div>
+        <div class="knob-centre" aria-hidden="true">OK</div>
+      </div>
+      <div class="side-col">
+        <span class="silk">New topic</span>
+        <button class="side-btn mould" id="btnTopic" disabled>&#8618; TOPIC<small>SAME EPISODE</small></button>
+      </div>
     </div>
-    <button class="side-btn" id="btnTopic" disabled>↪ TOPIC<small>SAME EPISODE</small></button>
+    <div class="silk">Knob centre: play / pause</div>
   </div>
 
-  <nav class="presets" id="presets" aria-label="Station presets"></nav>
+  <div class="play-tray">
+    <button class="play-btn" id="btnPlay" aria-label="Play"><span class="pwr-led" aria-hidden="true"></span><span class="icon" id="playIcon">&#9654;</span><span class="play-lbl" id="playLbl">LIVE PLAY</span></button>
+  </div>
+
+  <div class="grille" aria-hidden="true"></div>
   <audio id="audio" preload="metadata" playsinline></audio>
 </main>
 
 <section class="guide" id="guide" aria-label="Programme guide" aria-hidden="true">
   <div class="guide-head">
     <h2>Programme <span>Guide</span></h2>
-    <button class="icon-btn" id="btnGuideClose" aria-label="Close guide">
+    <button class="icon-btn mould" id="btnGuideClose" aria-label="Close guide">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
   </div>
@@ -466,17 +550,19 @@
   var state = { station:"all", current:null, started:false, playing:false, tuning:false,
                 dead:false, attempt:0, autoScans:0, seekTarget:null, nextEp:null,
                 everPlayed:false, topicSeek:false,
-                lastChapterTitle:null, pendingStart:null, skin:"classic" };
+                lastChapterTitle:null, pendingStart:null, skin:"iron" };
   var $ = function(id){ return document.getElementById(id); };
   var audio = $("audio");
 
   /* ---------- skins: eye tap shuffles randomly, audio untouched ---------- */
   var SKINS = [
-    {id:"classic", label:"Classic Radio", theme:"#171310"},
-    {id:"wmp", label:"Media Player ’03", theme:"#3d5a80"},
-    {id:"hifi", label:"Brushed Metal Hi-Fi", theme:"#232527"},
-    {id:"neon", label:"Neon Visualizer", theme:"#030308"},
-    {id:"ember", label:"Ember Paper", theme:"#eeeedd"}
+    {id:"iron", label:"Chassis · Iron", theme:"#241a13"},
+    {id:"sage", label:"Chassis · Light / Sage LCD", theme:"#e6e3d7"},
+    {id:"arctic", label:"Chassis · Arctic", theme:"#dde5ec"},
+    {id:"desert", label:"Chassis · Desert", theme:"#cdb083"},
+    {id:"steel", label:"Chassis · Steel", theme:"#39434f"},
+    {id:"walnut", label:"Chassis · Walnut", theme:"#4a2d17"},
+    {id:"milspec", label:"Chassis · Milspec", theme:"#454b37"}
   ];
   var toastTimer = null;
   function setSkin(id, save, announce){
@@ -529,7 +615,7 @@
      and programme attenuation uses the element volume where the
      platform allows it. */
   var dialAnchor = 0, dialPoints = 0, dialDragging = false;
-  var dialStartX = 0, dialDownX = 0, dialDownAt = 0, dialWheelAcc = 0, dialSettleTimer = null;
+  var dialStartX = 0, dialStartY = 0, dialDownX = 0, dialDownY = 0, dialDownAt = 0, dialWheelAcc = 0, dialSettleTimer = null;
   var PX_PER_POINT = 16, MHZ_PER_POINT = 0.35, POINTS_TO_NEXT = 4;
   var dialEl2 = $("dial"), needleEl = $("needle");
   var actx = null, staticGain = null, noiseBuf = null, clickBuf = null;
@@ -616,6 +702,21 @@
       }
     } catch(e){}
   }
+  /* Knob rotor mirrors the tuning state: each station stop sits 36
+     degrees around the dial, each detent point nudges it 9 degrees. */
+  var knobRotor = $("knobRotor");
+  function setKnob(fracPoints){
+    if (knobRotor) knobRotor.style.transform =
+      "rotate(" + (dialAnchor * 36 + fracPoints * 9).toFixed(1) + "deg)";
+  }
+  /* Every moulded key lands with the same mechanical thock as the
+     dial detents (and a haptic tick where the platform offers one). */
+  document.addEventListener("pointerdown", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b || b.disabled) return;
+    ensureDialAudio(); clickSound(1, false);
+    try { if (navigator.vibrate) navigator.vibrate(6); } catch(err){}
+  }, true);
   var STATIC_LEVELS = [0, 0.014, 0.04, 0.085];
   function applyStatic(points){
     var n = Math.min(3, Math.abs(points));
@@ -638,6 +739,7 @@
     var clamped = Math.max(-3.6, Math.min(3.6, fracPoints));
     var freq = parseFloat(STATIONS[dialAnchor].freq) + clamped * MHZ_PER_POINT;
     needleEl.style.left = freqPct(Math.max(87.15, Math.min(107.85, freq)));
+    setKnob(clamped);
   }
   function commitStation(dir){
     var next = dialAnchor + dir;
@@ -667,6 +769,7 @@
     dialEl2.classList.remove("dragging");
     applyStatic(0);
     needleEl.style.left = freqPct(STATIONS[dialAnchor].freq);
+    setKnob(0);
   }
   function armDialSettle(ms){
     if (dialSettleTimer) clearTimeout(dialSettleTimer);
@@ -676,14 +779,14 @@
     ensureDialAudio();
     if (dialSettleTimer) clearTimeout(dialSettleTimer);
     dialDragging = true; dialPoints = 0;
-    dialStartX = dialDownX = e.clientX; dialDownAt = Date.now();
+    dialStartX = dialDownX = e.clientX; dialStartY = dialDownY = e.clientY; dialDownAt = Date.now();
     dialEl2.classList.add("dragging");
     try { dialEl2.setPointerCapture(e.pointerId); } catch(err){}
     e.preventDefault();
   });
   dialEl2.addEventListener("pointermove", function(e){
     if (!dialDragging) return;
-    var dx = e.clientX - dialStartX;
+    var dx = (e.clientX - dialStartX) - (e.clientY - dialStartY);
     var target = Math.round(dx / PX_PER_POINT), guard = 0, committed = false;
     while (target > dialPoints && guard++ < 12) {
       var before = dialAnchor; stepDial(1);
@@ -695,28 +798,29 @@
       if (dialAnchor !== before2) { committed = true; break; }
       if (dialPoints <= -3 && dialAnchor === 0) break;
     }
-    if (committed) { dialStartX = e.clientX; dx = 0; }
+    if (committed) { dialStartX = e.clientX; dialStartY = e.clientY; dx = 0; }
     dialNeedleOffset(dx / PX_PER_POINT);
   });
   function endDialDrag(e){
     if (!dialDragging) return;
     dialDragging = false;
-    /* A plain tap on the glass tunes to the nearest stop. */
-    if (e && Math.abs(e.clientX - dialDownX) < 6 && Date.now() - dialDownAt < 450) {
+    /* A plain tap: centre button plays/pauses; a rim tap steps one
+       detent toward that side (static creeps in, then it settles). */
+    if (e && Math.abs(e.clientX - dialDownX) < 6 && Math.abs(e.clientY - dialDownY) < 6
+        && Date.now() - dialDownAt < 450) {
       var rect = dialEl2.getBoundingClientRect();
-      var frac = (e.clientX - rect.left - 16) / Math.max(1, rect.width - 32);
-      var freq = DIAL_MIN + frac * (DIAL_MAX - DIAL_MIN), best = 0, bestD = 1e9;
-      STATIONS.forEach(function(st, i){
-        var d = Math.abs(parseFloat(st.freq) - freq);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      if (best !== dialAnchor) {
-        clickSound(best > dialAnchor ? 1 : -1, true);
-        dialPoints = 0;
-        try { audio.volume = 1; } catch(err){}
-        selectStation(STATIONS[best].id, true);
-        staticBurst();
+      var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      var dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < rect.width * 0.21) {
+        clickSound(1, true);
+        settleDial();
+        $("btnPlay").click();
+        return;
       }
+      stepDial(e.clientX >= cx ? 1 : -1);
+      dialEl2.classList.add("dragging");
+      armDialSettle(900);
+      return;
     }
     settleDial();
   }
@@ -756,11 +860,11 @@
   var presets = $("presets");
   STATIONS.forEach(function(st){
     var b = document.createElement("button");
-    b.className = "preset";
+    b.className = "preset mould";
     b.setAttribute("aria-pressed", st.id===state.station ? "true" : "false");
     b.setAttribute("data-station", st.id);
     b.setAttribute("aria-label", st.name + " " + st.freq + " MHz");
-    b.innerHTML = '<span class="f">' + st.freq + '</span><span class="n">' + st.short + '</span>';
+    b.innerHTML = '<span class="led" aria-hidden="true"></span><span class="n">' + st.short + '</span><span class="f">' + st.freq + ' FM</span>';
     b.addEventListener("click", function(){ selectStation(st.id, true); });
     presets.appendChild(b);
   });
@@ -780,6 +884,7 @@
     $("lcdStation").textContent = st.name.toUpperCase();
     $("lcdFreq").textContent = st.freq;
     $("needle").style.left = freqPct(st.freq);
+    setKnob(0);
     if (retune && state.started) tuneIn(null);
   }
 
@@ -795,7 +900,7 @@
         + '<div class="info"><div class="name">' + s.name
         + (FAVOURITES[k] ? '<span class="fav-star" title="Favourite">★</span>' : '')
         + '</div><div class="sub">' + s.sub + '</div></div>'
-        + '<button class="tune-btn" data-tune="' + k + '">▶ TUNE IN</button></div>';
+        + '<button class="tune-btn mould" data-tune="' + k + '">▶ TUNE IN</button></div>';
     });
     div.innerHTML = html;
     guideScroll.appendChild(div);
