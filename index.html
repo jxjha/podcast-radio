@@ -349,6 +349,11 @@
   .cat-tags{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.75; }
   .tune-btn{ flex:none; min-height:42px; padding:8px 13px; border-radius:9px;
     font-size:11.5px; font-weight:900; letter-spacing:.08em; }
+  .hist-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .hist-clear{ flex:none; min-height:34px; padding:6px 10px; border-radius:8px;
+    font-size:10.5px; font-weight:900; letter-spacing:.08em; }
+  .hist-actions{ flex:none; display:flex; flex-direction:column; gap:6px; }
+  .hist-actions .tune-btn{ min-height:38px; }
 
   /* ---------- in-app browser escape banner (WhatsApp etc.) ---------- */
   .escape{ display:none; width:min(540px,100%); flex:none; align-items:center; gap:10px;
@@ -530,7 +535,7 @@
       <li><b>Topic</b>Same episode, new topic.</li>
       <li><b>Knob</b>Drag to tune stations. Press the centre to save the episode.</li>
       <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
-      <li><b>Guide</b>Every show, credited, with links out. Your saved episodes live there too.</li>
+      <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
@@ -540,7 +545,7 @@
     <h3>Good to <span>know</span></h3>
     <p>Every show belongs to its creators. Audio streams from their publishers, so listening counts for them. Tap the screen to open the show.</p>
     <p>On iPhone, open this in Safari, tap Share, then Add to Home Screen. It behaves like an app and keeps playing in the background.</p>
-    <p>Saved episodes stay on your own phone. Nobody else sees your list.</p>
+    <p>Saved episodes and listening history stay on your own phone. Nobody else sees your list, and you can clear history any time in the Guide.</p>
   </div>
 </section>
 
@@ -1126,12 +1131,106 @@
     });
   }
 
+  /* ---------- listening history: accidental skip insurance ----------
+     Same deal as saved episodes: localStorage on this device only,
+     nobody else sees it. Newest first, capped, one entry per episode. */
+  var HISTORY_KEY = "podcast-radio-history", HISTORY_MAX = 30;
+  function loadHistory(){
+    try { var v = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function storeHistory(list){
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function recordHistory(ep, start){
+    if (!ep || !SHOWS[ep.show]) return;
+    var id = savedId(ep);
+    var list = loadHistory().filter(function(h){ return h.id !== id; });
+    list.unshift({ id:id, show:ep.show, showName:SHOWS[ep.show].name, title:ep.title,
+      epUrl:ep.url, dur:ep.dur || 0,
+      at:(start && start.secs != null) ? Math.floor(start.secs) : 0,
+      chapter:(start && start.chapter) || null,
+      url:SHOWS[ep.show].url, playedAt:Date.now() });
+    storeHistory(list.slice(0, HISTORY_MAX));
+  }
+  /* Topic jump or leaving an episode: the head entry follows, so going
+     back lands where you actually were, not where you first tuned in. */
+  function updateHistoryPosition(secs, chapter){
+    var ep = state.current;
+    if (!ep || secs == null || !isFinite(secs)) return;
+    var list = loadHistory();
+    if (!list.length || list[0].id !== savedId(ep)) return;
+    list[0].at = Math.floor(secs);
+    if (chapter !== undefined) list[0].chapter = chapter;
+    storeHistory(list);
+  }
+  /* An episode that never actually played (dead feed, auto-scan moved on)
+     does not belong in history. */
+  function dropHistory(ep){
+    if (!ep) return;
+    var id = savedId(ep);
+    storeHistory(loadHistory().filter(function(h){ return h.id !== id; }));
+  }
+  function ago(ts){
+    var m = Math.floor((Date.now() - ts) / 60000);
+    if (!isFinite(m) || m < 1) return "just now";
+    if (m < 60) return m + " min ago";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+    var d = Math.floor(h / 24);
+    return d + (d === 1 ? " day ago" : " days ago");
+  }
+  function renderHistory(){
+    var host = $("historyBlock"); if (!host) return;
+    var list = loadHistory();
+    var html = '<div class="hist-head"><h3><span class="f">↩</span>History</h3>'
+      + (list.length ? '<button class="hist-clear mould" data-clear-history aria-label="Clear all listening history">CLEAR ALL</button>' : '')
+      + '</div>';
+    if (!list.length) {
+      html += '<div class="show-row"><div class="info"><div class="sub">Nothing here yet. Snippets you play land here, on this device only, so an accidental skip can be undone.</div></div></div>';
+    } else {
+      list.forEach(function(h, i){
+        var now = state.current && h.id === savedId(state.current);
+        html += '<div class="show-row"><a class="thumb-link" href="' + h.url + '" target="_blank" rel="noopener" aria-label="Open ' + esc(h.showName) + ' on Apple Podcasts"><img class="thumb" data-art="' + h.show + '" src="' + artSrc(h.show) + '" alt="' + esc(h.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
+          + '<div class="info"><div class="name">' + esc(h.title) + '</div>'
+          + '<div class="sub">' + esc(h.showName) + ' · at ' + fmt(h.at)
+          + (h.chapter ? ' · ' + esc(h.chapter) : '')
+          + ' · ' + (now ? 'now playing' : ago(h.playedAt)) + '</div></div>'
+          + '<div class="hist-actions">'
+          + '<button class="tune-btn mould" data-replay="' + i + '" aria-label="Replay this episode from ' + fmt(h.at) + '">▶ REPLAY</button>'
+          + '<button class="tune-btn mould" data-unhistory="' + i + '" aria-label="Remove from history">REMOVE</button>'
+          + '</div></div>';
+      });
+    }
+    host.innerHTML = html;
+    host.querySelectorAll("img[data-art]").forEach(function(img){ guardArt(img, img.getAttribute("data-art")); });
+    host.querySelectorAll("[data-replay]").forEach(function(b){
+      b.addEventListener("click", function(){
+        replayHistory(loadHistory()[parseInt(b.getAttribute("data-replay"), 10)]);
+      });
+    });
+    host.querySelectorAll("[data-unhistory]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var l = loadHistory(); l.splice(parseInt(b.getAttribute("data-unhistory"), 10), 1);
+        storeHistory(l); renderHistory(); showToast("Removed from history");
+      });
+    });
+    var clear = host.querySelector("[data-clear-history]");
+    if (clear) clear.addEventListener("click", function(){
+      storeHistory([]); renderHistory(); showToast("History cleared");
+    });
+  }
+
   /* ---------- guide overlay (own scroll, audio keeps playing) ---------- */
   var guide = $("guide"), guideScroll = $("guideScroll");
   var savedBlock = document.createElement("div");
   savedBlock.className = "g-station"; savedBlock.id = "savedBlock";
   guideScroll.appendChild(savedBlock);
   renderSaved();
+  var historyBlock = document.createElement("div");
+  historyBlock.className = "g-station"; historyBlock.id = "historyBlock";
+  guideScroll.appendChild(historyBlock);
+  renderHistory();
   STATIONS.slice(1).forEach(function(st){
     var div = document.createElement("div");
     div.className = "g-station";
@@ -1153,7 +1252,7 @@
     guardArt(img, img.getAttribute("data-art"));
   });
   function setGuide(open){
-    if (open) renderSaved();
+    if (open) { renderSaved(); renderHistory(); }
     guide.classList.toggle("open", open);
     guide.setAttribute("aria-hidden", open ? "false" : "true");
   }
@@ -1316,7 +1415,7 @@
     $("lcdChapter").innerHTML = start.chapter
       ? "<b>NOW ENTERING ▸</b> " + esc(start.chapter)
       : "<b>TUNED IN MID-BROADCAST</b>";
-    $("lcdJump").textContent = (start.mode==="chapter" ? "chapter jump" : "random jump")
+    $("lcdJump").textContent = (start.mode==="chapter" ? "chapter jump" : start.mode==="replay" ? "from history" : "random jump")
       + (start.secs!=null ? " → " + fmt(start.secs) : "");
     $("lcdTime").textContent = fmt(start.secs) + " / " + fmt(ep.dur || null);
     var lcdLink = $("lcdLink");
@@ -1441,15 +1540,45 @@
     }
     if (!ep) return;
     if (!auto) state.autoScans = 0;
-    var start = pickStart(ep, null);
+    startEpisode(ep, pickStart(ep, null));
+  }
+
+  /* Shared start path: random tune-in and history replay both land here,
+     so history recording, readout and static behave the same either way. */
+  function startEpisode(ep, start){
+    /* Leaving an episode that actually played: remember where it was,
+       so replaying it from history resumes near the skip point. */
+    if (state.current && state.everPlayed && savedId(state.current) !== savedId(ep))
+      updateHistoryPosition(audio.currentTime || 0, state.lastChapterTitle);
     state.current = ep; state.started = true; state.dead = false;
     state.pendingStart = start; state.topicSeek = false;
+    recordHistory(ep, start);
     showReadout(ep, start);
     updateMediaSession(ep);
     setAir("tuning");
     vizStart();
     $("btnTopic").disabled = false;
     startAttempt(0);
+  }
+
+  function replayHistory(entry){
+    if (!entry || !SHOWS[entry.show]) return;
+    ensureDialAudio();
+    /* Rebuild the full episode (chapters, duration) from the catalogue
+       when it is still there; fall back to what history stored. */
+    var ep = null, pool = EP[entry.show] || [];
+    for (var i=0;i<pool.length;i++) if (pool[i][1] === entry.epUrl) {
+      ep = {show:entry.show, title:pool[i][0], url:pool[i][1],
+        dur:pool[i][2]||0, ch:pool[i][3]||[], direct:pool[i][4]||null};
+      break;
+    }
+    if (!ep) ep = {show:entry.show, title:entry.title, url:entry.epUrl,
+      dur:entry.dur||0, ch:[], direct:null};
+    state.episodeChange = true; /* podcast changes: static may swell */
+    state.autoScans = 0;
+    setGuide(false);
+    startEpisode(ep, {secs:entry.at || 0, chapter:entry.chapter || null, mode:"replay"});
+    showToast("Back to " + SHOWS[entry.show].name);
   }
 
   function startAttempt(n){
@@ -1479,11 +1608,13 @@
     }
     state.autoScans++;
     if (state.autoScans > 5) {
+      if (!state.everPlayed) dropHistory(state.current);
       state.dead = true; audio.muted = false; state.seekTarget = null;
       setAir("standby"); vizStop();
       $("lcdChapter").innerHTML = "<b>SIGNAL LOST</b> · tap SCAN to retry · in an app browser, Safari works best";
       return;
     }
+    if (!state.everPlayed) dropHistory(state.current);
     $("lcdChapter").innerHTML = "<b>STATIC…</b> · scanning on";
     setTimeout(function(){ tuneIn(null, true); }, 500);
   }
@@ -1501,7 +1632,7 @@
       var start = state.pendingStart;
       $("lcdTime").textContent = fmt(state.seekTarget != null ? state.seekTarget : audio.currentTime)
         + " / " + fmt(audio.duration);
-      if (start) $("lcdJump").textContent = (start.mode==="chapter" ? "chapter jump" : "random jump")
+      if (start) $("lcdJump").textContent = (start.mode==="chapter" ? "chapter jump" : start.mode==="replay" ? "from history" : "random jump")
         + (state.seekTarget != null ? " → " + fmt(state.seekTarget) : "");
     }
     updatePositionState();
@@ -1596,6 +1727,7 @@
     start.secs = target;
     state.pendingStart = start;
     showReadout(state.current, start);
+    updateHistoryPosition(target, start.chapter);
     setAir("tuning");
     vizStart();
     state.topicSeek = true;

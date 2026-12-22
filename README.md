@@ -69,6 +69,10 @@ plus Tech is honestly empty and the tap is refused.
   any category mix. Pressing its centre
   saves the current episode (show, title, timestamp) to a saved list in the
   programme guide; pressing again unsaves. The big red button is play/pause.
+  Listening history (the last 30 snippets, with the timestamp each one
+  landed on) also lives in the guide, stored on the device only, so an
+  accidental skip can be replayed from where it was left. History entries
+  can be removed one by one or cleared all at once.
   The eye icon shuffles between seven tactile chassis
   finishes: Iron, Sage, Arctic, Desert, Steel, Walnut and Milspec.
 - Background playback uses the Media Session API for lock screen controls.
