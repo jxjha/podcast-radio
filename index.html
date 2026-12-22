@@ -138,9 +138,11 @@
   .brand .name .fm{ color:var(--accent); }
   .brand .sub{ font-size:9px; letter-spacing:.18em; white-space:nowrap; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:2px; }
   body[data-skin="neon"] .brand .name{ text-shadow:0 0 16px rgba(0,229,255,.65); }
-  .onair{ display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--muted); }
+  .onair{ display:flex; align-items:center; gap:6px; font-size:10px; font-weight:800; letter-spacing:.16em; color:var(--muted); transition:color .25s ease; }
+  .onair.live{ color:#e02314; text-shadow:0 0 12px rgba(255,42,26,.55); }
   .dot{ width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
-  .dot.live{ background:var(--accent); box-shadow:0 0 10px var(--accent); animation:pulse 1.4s infinite; }
+  .dot.live{ background:#ff2a1a; box-shadow:0 0 10px #ff2a1a, 0 0 22px rgba(255,42,26,.6); animation:pulse 1.4s infinite; }
+  #lcdState.live{ color:#e02314; text-shadow:0 0 10px rgba(255,42,26,.45); }
   @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
   .icon-btn{ width:40px; height:40px; min-height:40px; flex:none; display:grid; place-items:center;
     border:1px solid var(--line); border-radius:50%; background:var(--btn); color:var(--btn-ink); box-shadow:var(--btn-shadow); }
@@ -153,11 +155,16 @@
   /* ---------- FREQUENCY DIAL ---------- */
   .dial{ flex:none; position:relative; height:clamp(44px,7.5cqh,68px); border-radius:10px; overflow:hidden;
     background:var(--dial-bg); color:var(--dial-ink); border:1px solid var(--line);
-    box-shadow:inset 0 2px 10px rgba(0,0,0,.35); font-family:"IBM Plex Mono",monospace; }
-  .dial .scale{ position:absolute; inset:0; }
-  .tick{ position:absolute; bottom:16px; width:1.5px; height:9px; background:currentColor; opacity:.55; transform:translateX(-50%); }
-  .tick.major{ height:16px; opacity:.9; width:2px; }
-  .tick-lbl{ position:absolute; bottom:2px; transform:translateX(-50%); font-size:9.5px; font-weight:700; letter-spacing:.05em; opacity:.85; }
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35); font-family:"IBM Plex Mono",monospace;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .dial:active{ cursor:grabbing; }
+  .dial:focus-visible{ outline:3px solid var(--accent2); outline-offset:2px; }
+  .dial .scale{ position:absolute; inset:0; pointer-events:none; }
+  .tick{ position:absolute; bottom:15px; width:1.5px; height:12px; background:currentColor; opacity:.5; transform:translateX(-50%); }
+  .tick.major{ height:21px; opacity:.9; width:2px; }
+  .dial-hint{ position:absolute; left:0; right:0; bottom:2px; text-align:center; font-size:8px; font-weight:700;
+    letter-spacing:.34em; opacity:.55; pointer-events:none; }
+  .dial.dragging .needle{ transition:none; }
   .stn-mark{ position:absolute; top:5px; width:7px; height:7px; border-radius:50%; background:var(--accent);
     transform:translateX(-50%); opacity:.55; box-shadow:0 0 0 2px rgba(0,0,0,.12); }
   .needle{ position:absolute; top:0; bottom:0; width:3px; margin-left:-1.5px; background:var(--accent);
@@ -197,6 +204,16 @@
   .art img.main{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
   .art.playing .mosaic{ display:none; }
   .art.playing img.main{ display:block; background:var(--face); }
+  a.art{ display:block; text-decoration:none; }
+  a.art[href]{ cursor:pointer; }
+  a.art[href]:active{ transform:scale(.985); }
+  .open-badge{ position:absolute; right:8px; bottom:8px; z-index:2; display:none; pointer-events:none;
+    background:rgba(10,8,6,.72); color:#fff7e8; border:1px solid rgba(255,247,232,.35);
+    font-size:9px; font-weight:900; letter-spacing:.18em; padding:5px 8px 5px 10px; border-radius:999px;
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  .art.playing .open-badge{ display:block; }
+  .show-row a.thumb-link{ flex:none; display:block; border-radius:10px; }
+  .show-row a.thumb-link:active{ transform:scale(.94); }
   .viz-col{ flex:1; min-width:0; max-width:170px; display:flex; flex-direction:column; gap:5px; }
   .viz-lbl{ font-size:9px; font-weight:900; letter-spacing:.22em; color:var(--muted); display:flex; justify-content:space-between; }
   #viz{ width:100%; height:clamp(30px,6cqh,56px); display:block; }
@@ -315,9 +332,11 @@
     </button>
   </div>
 
-  <div class="dial" aria-hidden="true">
+  <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Tuning dial. Drag left or right, or use arrow keys, to tune between stations."
+       aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="All Stations">
     <div class="scale" id="dialScale"></div>
     <div class="needle" id="needle"></div>
+    <div class="dial-hint" aria-hidden="true">&#9666; TUNE &#9656;</div>
   </div>
 
   <div class="lcd">
@@ -333,10 +352,11 @@
   </div>
 
   <div class="mid">
-    <div class="art" id="stage">
+    <a class="art" id="stage" target="_blank" rel="noopener" aria-label="Open this podcast">
       <div class="mosaic" id="mosaic" aria-hidden="true"></div>
       <img class="main" id="artImg" alt="" />
-    </div>
+      <span class="open-badge" aria-hidden="true">OPEN &#8599;</span>
+    </a>
     <div class="viz-col" aria-hidden="true">
       <div class="viz-lbl"><span>SPECTRUM</span><span id="vizState">IDLE</span></div>
       <canvas id="viz" width="340" height="112"></canvas>
@@ -374,18 +394,18 @@
 (function(){
   "use strict";
   var SHOWS = {
-    lex:        {name:"Lex Fridman Podcast", sub:"AI, science & the big questions, at full length"},
-    rogan:      {name:"Joe Rogan Experience", sub:"The original three-hour conversation"},
-    prakhar:    {name:"Prakhar Gupta · PGX", sub:"Raw & real desi long-form, spies to stand-ups"},
-    dostcast:   {name:"Dostcast", sub:"India, geopolitics & uncomfortable truths"},
-    ranveer:    {name:"Ranveer · TRS", sub:"The Ranveer Show — curiosity, desi style"},
-    wtf:        {name:"WTF by Nikhil Kamath", sub:"Founders, money & how India actually works"},
-    theo:       {name:"Theo Von · This Past Weekend", sub:"Unhinged, heartfelt, impossible to predict"},
-    untriggered:{name:"Untriggered with AminJaz", sub:"Bollywood & beyond, fully unfiltered"},
-    tiss:       {name:"The Internet Said So", sub:"Varun, Kautuk, Aadar & Neville being ridiculous"},
-    ysk:        {name:"You Should Know Podcast", sub:"Cam & Peyton, chaos with chapters"},
-    jayshetty:  {name:"Jay Shetty · On Purpose", sub:"Mind, relationships & inner work"},
-    chalchitra: {name:"Chalchitra Talks", sub:"Cinema, craft & the people behind the films"}
+    lex:        {name:"Lex Fridman Podcast", sub:"AI, science & the big questions, at full length", url:"https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584"},
+    rogan:      {name:"Joe Rogan Experience", sub:"The original three-hour conversation", url:"https://podcasts.apple.com/us/podcast/the-joe-rogan-experience/id360084272"},
+    prakhar:    {name:"Prakhar Gupta · PGX", sub:"Raw & real desi long-form, spies to stand-ups", url:"https://podcasts.apple.com/us/podcast/the-prakhar-gupta-xperience/id1458523731"},
+    dostcast:   {name:"Dostcast", sub:"India, geopolitics & uncomfortable truths", url:"https://podcasts.apple.com/ca/podcast/dostcast/id1538251790"},
+    ranveer:    {name:"Ranveer · TRS", sub:"The Ranveer Show — curiosity, desi style", url:"https://podcasts.apple.com/au/podcast/the-ranveer-show-%E0%A4%B9-%E0%A4%A6/id1542452346"},
+    wtf:        {name:"WTF by Nikhil Kamath", sub:"Founders, money & how India actually works", url:"https://podcasts.apple.com/in/podcast/wtf-is-with-nikhil-kamath/id1677107935"},
+    theo:       {name:"Theo Von · This Past Weekend", sub:"Unhinged, heartfelt, impossible to predict", url:"https://podcasts.apple.com/us/podcast/this-past-weekend-w-theo-von/id1190981360"},
+    untriggered:{name:"Untriggered with AminJaz", sub:"Bollywood & beyond, fully unfiltered", url:"https://podcasts.apple.com/nz/podcast/untriggered-with-aminjaz/id1532031996"},
+    tiss:       {name:"The Internet Said So", sub:"Varun, Kautuk, Aadar & Neville being ridiculous", url:"https://podcasts.apple.com/in/podcast/the-internet-said-so/id1503042219"},
+    ysk:        {name:"You Should Know Podcast", sub:"Cam & Peyton, chaos with chapters", url:"https://podcasts.apple.com/ca/podcast/you-should-know-podcast/id1494064011"},
+    jayshetty:  {name:"Jay Shetty · On Purpose", sub:"Mind, relationships & inner work", url:"https://podcasts.apple.com/us/podcast/on-purpose-with-jay-shetty/id1450994021"},
+    chalchitra: {name:"Chalchitra Talks", sub:"Cinema, craft & the people behind the films", url:"https://podcasts.apple.com/in/podcast/chalchitra-talks/id1584565344"}
   };
   var FAVOURITES = {prakhar:1, untriggered:1, dostcast:1, ysk:1};
   function weightOf(k){ return FAVOURITES[k] ? 3 : 1; }
@@ -487,13 +507,211 @@
     for (var f = 88; f <= 108; f += 1) {
       var major = (f % 4 === 0);
       html += '<span class="tick' + (major ? " major" : "") + '" style="left:' + freqPct(f) + '"></span>';
-      if (major) html += '<span class="tick-lbl" style="left:' + freqPct(f) + '">' + f + '</span>';
     }
     STATIONS.forEach(function(st){
       html += '<span class="stn-mark" style="left:' + freqPct(st.freq) + '"></span>';
     });
     scale.innerHTML = html;
   })();
+
+  /* ---------- interactive tuning dial ----------
+     Drag / scroll / arrow-key the dial: each detent point clicks
+     (bright tick tuning up, low thock tuning down). One to three
+     points off a station stop mixes in filtered-noise static and
+     pulls the programme down; releasing there settles back onto
+     the station. A fourth point crosses to the next stop — needle
+     snaps, static bursts, and that station tunes in exactly like
+     pressing its preset. The podcast element itself is never routed
+     through WebAudio (that would break iOS background play and
+     cross-origin streams); static and clicks are layered over it,
+     and programme attenuation uses the element volume where the
+     platform allows it. */
+  var dialAnchor = 0, dialPoints = 0, dialDragging = false;
+  var dialStartX = 0, dialDownX = 0, dialDownAt = 0, dialWheelAcc = 0, dialSettleTimer = null;
+  var PX_PER_POINT = 16, MHZ_PER_POINT = 0.35, POINTS_TO_NEXT = 4;
+  var dialEl2 = $("dial"), needleEl = $("needle");
+  var actx = null, staticGain = null, noiseBuf = null;
+  function ensureDialAudio(){
+    try {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        var len = actx.sampleRate * 2;
+        noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+        var data = noiseBuf.getChannelData(0), last = 0;
+        for (var i=0;i<len;i++) { /* slightly pink-ish hiss, less harsh */
+          var white = Math.random()*2 - 1;
+          last = (last + 0.04*white) / 1.04;
+          data[i] = (last*3.2 + white*0.35) * 0.6;
+        }
+        var src = actx.createBufferSource();
+        src.buffer = noiseBuf; src.loop = true;
+        var bp = actx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = 1750; bp.Q.value = 0.45;
+        staticGain = actx.createGain(); staticGain.gain.value = 0;
+        src.connect(bp); bp.connect(staticGain); staticGain.connect(actx.destination);
+        src.start();
+      }
+      if (actx.state === "suspended") actx.resume();
+    } catch(e){}
+  }
+  function clickSound(dir){
+    if (!actx) return;
+    try {
+      var t = actx.currentTime;
+      var osc = actx.createOscillator(), g = actx.createGain();
+      if (dir > 0) { /* forward: bright, high, short */
+        osc.type = "square";
+        osc.frequency.setValueAtTime(2350, t);
+        osc.frequency.exponentialRampToValueAtTime(1480, t + 0.032);
+        g.gain.setValueAtTime(0.055, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+      } else { /* backward: low, round, longer thock */
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, t);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.065);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+      }
+      osc.connect(g); g.connect(actx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+      var nsrc = actx.createBufferSource(); nsrc.buffer = noiseBuf;
+      var nf = actx.createBiquadFilter();
+      nf.type = dir > 0 ? "highpass" : "lowpass";
+      nf.frequency.value = dir > 0 ? 3200 : 850;
+      var ng = actx.createGain();
+      ng.gain.setValueAtTime(dir > 0 ? 0.05 : 0.09, t);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + (dir > 0 ? 0.03 : 0.06));
+      nsrc.connect(nf); nf.connect(ng); ng.connect(actx.destination);
+      nsrc.start(t, Math.random()); nsrc.stop(t + 0.09);
+    } catch(e){}
+  }
+  var STATIC_LEVELS = [0, 0.014, 0.04, 0.085];
+  function applyStatic(points){
+    var n = Math.min(3, Math.abs(points));
+    if (actx && staticGain) {
+      try { staticGain.gain.setTargetAtTime(STATIC_LEVELS[n], actx.currentTime, 0.045); } catch(e){}
+    }
+    try { audio.volume = Math.max(0.38, 1 - 0.2*n); } catch(e){}
+  }
+  function staticBurst(){
+    if (!actx || !staticGain) return;
+    try {
+      var t = actx.currentTime, g = staticGain.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(Math.max(g.value, 0.001), t);
+      g.exponentialRampToValueAtTime(0.15, t + 0.03);
+      g.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    } catch(e){}
+  }
+  function dialNeedleOffset(fracPoints){
+    var clamped = Math.max(-3.6, Math.min(3.6, fracPoints));
+    var freq = parseFloat(STATIONS[dialAnchor].freq) + clamped * MHZ_PER_POINT;
+    needleEl.style.left = freqPct(Math.max(87.15, Math.min(107.85, freq)));
+  }
+  function commitStation(dir){
+    var next = dialAnchor + dir;
+    if (next < 0 || next >= STATIONS.length) return false;
+    dialPoints = 0;
+    try { audio.volume = 1; } catch(e){}
+    selectStation(STATIONS[next].id, true);
+    needleEl.style.left = freqPct(STATIONS[dialAnchor].freq);
+    staticBurst();
+    return true;
+  }
+  function stepDial(dir){
+    var p = dialPoints + dir;
+    clickSound(dir);
+    if (p >= POINTS_TO_NEXT || p <= -POINTS_TO_NEXT) {
+      if (commitStation(dir)) return;
+      dialPoints = dir > 0 ? 3 : -3; /* end stop: stay off-tune until release */
+    } else {
+      dialPoints = p;
+    }
+    applyStatic(dialPoints);
+    dialNeedleOffset(dialPoints);
+  }
+  function settleDial(){
+    dialPoints = 0; dialWheelAcc = 0;
+    dialEl2.classList.remove("dragging");
+    applyStatic(0);
+    needleEl.style.left = freqPct(STATIONS[dialAnchor].freq);
+  }
+  function armDialSettle(ms){
+    if (dialSettleTimer) clearTimeout(dialSettleTimer);
+    dialSettleTimer = setTimeout(settleDial, ms);
+  }
+  dialEl2.addEventListener("pointerdown", function(e){
+    ensureDialAudio();
+    if (dialSettleTimer) clearTimeout(dialSettleTimer);
+    dialDragging = true; dialPoints = 0;
+    dialStartX = dialDownX = e.clientX; dialDownAt = Date.now();
+    dialEl2.classList.add("dragging");
+    try { dialEl2.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault();
+  });
+  dialEl2.addEventListener("pointermove", function(e){
+    if (!dialDragging) return;
+    var dx = e.clientX - dialStartX;
+    var target = Math.round(dx / PX_PER_POINT), guard = 0, committed = false;
+    while (target > dialPoints && guard++ < 12) {
+      var before = dialAnchor; stepDial(1);
+      if (dialAnchor !== before) { committed = true; break; }
+      if (dialPoints >= 3 && dialAnchor === STATIONS.length - 1) break;
+    }
+    while (!committed && target < dialPoints && guard++ < 24) {
+      var before2 = dialAnchor; stepDial(-1);
+      if (dialAnchor !== before2) { committed = true; break; }
+      if (dialPoints <= -3 && dialAnchor === 0) break;
+    }
+    if (committed) { dialStartX = e.clientX; dx = 0; }
+    dialNeedleOffset(dx / PX_PER_POINT);
+  });
+  function endDialDrag(e){
+    if (!dialDragging) return;
+    dialDragging = false;
+    /* A plain tap on the glass tunes to the nearest stop. */
+    if (e && Math.abs(e.clientX - dialDownX) < 6 && Date.now() - dialDownAt < 450) {
+      var rect = dialEl2.getBoundingClientRect();
+      var frac = (e.clientX - rect.left - 16) / Math.max(1, rect.width - 32);
+      var freq = DIAL_MIN + frac * (DIAL_MAX - DIAL_MIN), best = 0, bestD = 1e9;
+      STATIONS.forEach(function(st, i){
+        var d = Math.abs(parseFloat(st.freq) - freq);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best !== dialAnchor) {
+        clickSound(best > dialAnchor ? 1 : -1);
+        dialPoints = 0;
+        try { audio.volume = 1; } catch(err){}
+        selectStation(STATIONS[best].id, true);
+        staticBurst();
+      }
+    }
+    settleDial();
+  }
+  dialEl2.addEventListener("pointerup", endDialDrag);
+  dialEl2.addEventListener("pointercancel", function(){ endDialDrag(null); });
+  dialEl2.addEventListener("wheel", function(e){
+    e.preventDefault();
+    ensureDialAudio();
+    dialEl2.classList.add("dragging");
+    var delta = (e.deltaX || 0) + (e.deltaY || 0);
+    if (e.deltaMode === 1) delta *= 16;
+    dialWheelAcc += delta;
+    var guard = 0;
+    while (dialWheelAcc >= 36 && guard++ < 8) { dialWheelAcc -= 36; stepDial(1); }
+    while (dialWheelAcc <= -36 && guard++ < 16) { dialWheelAcc += 36; stepDial(-1); }
+    armDialSettle(450);
+  }, {passive:false});
+  dialEl2.addEventListener("keydown", function(e){
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    ensureDialAudio();
+    dialEl2.classList.add("dragging");
+    stepDial(e.key === "ArrowRight" ? 1 : -1);
+    armDialSettle(900);
+  });
 
   /* ---------- standby mosaic ---------- */
   var mosaic = $("mosaic");
@@ -518,6 +736,12 @@
   });
   function selectStation(id, retune){
     state.station = id;
+    for (var i=0;i<STATIONS.length;i++) if (STATIONS[i].id===id) dialAnchor = i;
+    var dialEl = $("dial");
+    if (dialEl) {
+      dialEl.setAttribute("aria-valuenow", String(dialAnchor));
+      dialEl.setAttribute("aria-valuetext", STATIONS[dialAnchor].name);
+    }
     state.nextEp = null;
     document.querySelectorAll("[data-station]").forEach(function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-station")===id ? "true" : "false");
@@ -537,7 +761,7 @@
     var html = '<h3><span class="f">' + st.freq + '</span>' + st.name + '</h3>';
     st.shows.forEach(function(k){
       var s = SHOWS[k];
-      html += '<div class="show-row"><img class="thumb" data-art="' + k + '" src="' + artSrc(k) + '" alt="' + s.name + ' artwork" loading="lazy" decoding="async" />'
+      html += '<div class="show-row"><a class="thumb-link" href="' + s.url + '" target="_blank" rel="noopener" aria-label="Open ' + s.name + ' on Apple Podcasts"><img class="thumb" data-art="' + k + '" src="' + artSrc(k) + '" alt="' + s.name + ' artwork" loading="lazy" decoding="async" /></a>'
         + '<div class="info"><div class="name">' + s.name
         + (FAVOURITES[k] ? '<span class="fav-star" title="Favourite">★</span>' : '')
         + '</div><div class="sub">' + s.sub + '</div></div>'
@@ -629,7 +853,10 @@
     guardArt(artImg, ep.show);
     artImg.src = artSrc(ep.show);
     $("artImg").alt = SHOWS[ep.show].name + " artwork";
-    $("stage").classList.add("playing");
+    var stage = $("stage");
+    stage.href = SHOWS[ep.show].url;
+    stage.setAttribute("aria-label", "Open " + SHOWS[ep.show].name + " on Apple Podcasts");
+    stage.classList.add("playing");
     $("srLive").textContent = "Now playing " + SHOWS[ep.show].name + ": " + ep.title
       + (start.chapter ? ". Topic: " + start.chapter : "");
     state.lastChapterTitle = start.chapter;
@@ -638,8 +865,10 @@
     state.tuning = (mode === "tuning");
     var lbl = mode==="live" ? "ON AIR" : mode==="tuning" ? "TUNING…" : mode==="paused" ? "PAUSED" : "STANDBY";
     $("airDot").className = "dot" + (mode==="live" ? " live" : "");
+    $("airDot").parentNode.classList.toggle("live", mode==="live");
     $("airLbl").textContent = lbl;
     $("lcdState").textContent = "● " + lbl;
+    $("lcdState").classList.toggle("live", mode==="live");
     $("vizState").textContent = mode==="live" ? "LIVE" : mode.toUpperCase();
     if ("mediaSession" in navigator) {
       try { navigator.mediaSession.playbackState = mode==="live" ? "playing" : mode==="paused" ? "paused" : "none"; } catch(e){}
