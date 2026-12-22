@@ -97,6 +97,16 @@ then Tech drops Desi and keeps Comedy plus Tech.
   changing station or category mix. A TOPIC jump or wheel seek inside the
   same episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
+- Share snippet. The etched share button beside the red play bar sends
+  the current moment as a link, and saved and history rows in the Guide
+  share too. The link carries the episode and timestamp in the URL
+  itself (`?ep=<show>.<episode hash>&t=<seconds>&c=<chapter>`), uses the
+  system share sheet where available and copies to the clipboard
+  otherwise. Opening it cues that episode at that timestamp with a
+  SHARED SNIPPET readout; pressing play starts there, and autoplay only
+  happens when the browser policy clearly allows it. An unknown or
+  expired episode falls back to the normal radio. No backend, no
+  tracking.
 - Tapping the LCD screen (show name and episode title) opens the podcast.
 - Haptic trial. Only a few touches for now: a light tick at each knob
   detent while seeking, a firmer thump when a station selection snaps in
