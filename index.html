@@ -613,7 +613,7 @@
       <li><b>Tech</b>Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny, My First Million.</li>
       <li><b>Philosophy</b>Ethics, meaning, mind, the classics. Philosophize This, Partially Examined Life, Very Bad Wizards, Making Sense. Science lives in Deep and Tech, not here.</li>
     </ul>
-    <p style="margin-top:14px">Categories combine. Tap Deep and Desi together and only shows that are both stay on the dial. Tags are strict: a show earns one only if most episodes fit. Episode titles are checked too, so a science episode does not sneak into Philosophy. Tap a lit category again to remove it, All clears the mix.</p>
+    <p style="margin-top:14px">Categories combine. Tap Deep and Desi together and only shows that are both stay on the dial. If a new tap has no match with the mix, the newest choice wins and older categories drop until shows remain. Tags are strict: a show earns one only if most episodes fit. Episode titles are checked too, so a science episode does not sneak into Philosophy. Tap a lit category again to remove it, All clears the mix.</p>
     <p style="margin-top:14px">Prakhar, Untriggered, Dostcast, You Should Know and FFPod come up more often. They are my favourites, so the dial leans their way.</p>
     <h3>The <span>controls</span></h3>
     <ul>
@@ -745,8 +745,9 @@
      no category lit means All, one lit means that category, several lit
      means the intersection, only shows tagged with every lit category.
      Guide tune-in sets a single category, clearing any mix.
-     A toggle that would empty the pool is refused with a message, so the
-     radio never lands on dead air. Favourites keep 3x weight inside
+     If a new category would empty the pool, the newest tap wins: earlier
+     selections drop, oldest first, until a non-empty mix remains. Valid
+     intersections stay lit together. Favourites keep 3x weight inside
      whatever pool the intersection leaves. */
   function stationById(id){ return STATIONS.filter(function(s){return s.id===id;})[0]; }
   function poolFor(cats){
@@ -1366,7 +1367,7 @@
     b.addEventListener("click", function(){ toggleCategory(st.id); });
     presets.appendChild(b);
   });
-  function applySelection(cats, retune, announce){
+  function applySelection(cats, retune, announce, message){
     state.cats = cats.slice();
     state.station = selectionKey();
     var anchorId = cats.length ? cats[cats.length-1] : "all";
@@ -1384,26 +1385,45 @@
     $("needle").style.left = freqPct(stationById(anchorId).freq);
     if (!state.started) $("lcdShow").textContent = pool.length + (pool.length === 1 ? " show" : " shows");
     updateWheelAria();
-    if (announce) showToast(selectionLabel() + " · " + pool.length + (pool.length === 1 ? " show" : " shows"));
+    if (announce) showToast(message || (selectionLabel() + " · " + pool.length + (pool.length === 1 ? " show" : " shows")));
     if (retune && state.started) tuneIn(null);
   }
   /* Guide tune-in: one station, mix cleared. The wheel only seeks. */
   function selectStation(id, retune){
     applySelection(id === "all" ? [] : [id], retune, false);
   }
-  /* Presets toggle categories in and out of the intersection. */
+  /* Presets toggle categories in and out of the intersection. Adding a
+     category that would empty the pool makes the newest tap win: keep the
+     most recent earlier selections that still combine with it, drop the
+     rest. Removing a lit category and valid intersections are unchanged. */
   function toggleCategory(id){
     if (id === "all") { applySelection([], true, true); haptic("thump"); return; }
-    var next = state.cats.indexOf(id) > -1
-      ? state.cats.filter(function(c){ return c !== id; })
-      : state.cats.concat([id]);
-    if (next.length && !poolFor(next).length) {
-      var names = next.map(function(c){ return stationById(c).short; }).join(" + ");
-      showToast("No shows are " + names + " together. Remove one category.");
-      $("srLive").textContent = "No shows match " + names + ". Remove one category.";
+    if (state.cats.indexOf(id) > -1) {
+      applySelection(state.cats.filter(function(c){ return c !== id; }), true, true);
+      haptic("thump"); /* station snap */
       return;
     }
-    applySelection(next, true, true);
+    var next = state.cats.concat([id]);
+    if (poolFor(next).length) {
+      applySelection(next, true, true);
+      haptic("thump"); /* station snap */
+      return;
+    }
+    var kept = [id], dropped = [];
+    for (var i = state.cats.length - 1; i >= 0; i--) {
+      var trial = [state.cats[i]].concat(kept);
+      if (poolFor(trial).length) kept = trial;
+      else dropped.unshift(state.cats[i]);
+    }
+    var pool = poolFor(kept);
+    var keptNames = kept.map(function(c){ return stationById(c).short; }).join(" + ");
+    var droppedNames = dropped.map(function(c){ return stationById(c).short; }).join(" + ");
+    var message = droppedNames + " dropped · " + keptNames + " · " +
+      pool.length + (pool.length === 1 ? " show" : " shows");
+    applySelection(kept, true, true, message);
+    $("srLive").textContent = "No shows match the full mix. " + droppedNames +
+      " deselected. Now playing " + keptNames + ", " + pool.length +
+      (pool.length === 1 ? " show." : " shows.");
     haptic("thump"); /* station snap */
   }
 

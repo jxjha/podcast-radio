@@ -15,8 +15,9 @@ publisher's own feed. Nothing is hosted or re-uploaded here.
 Seven presets, 27 shows, 1,053 long form episodes baked into the page. Every
 show carries category tags, and presets toggle: no category lit is All, one
 lit is that category, several lit is the intersection, only shows tagged
-with every lit category. A toggle that would empty the pool is refused with
-a message, so the radio never lands on dead air. All clears the mix. Guide
+with every lit category. If a new category would empty the pool, the newest
+tap wins: earlier selections drop, oldest first, until a non-empty mix
+remains. Valid intersections stay lit together. All clears the mix. Guide
 tune-in sets a single station, clearing any mix.
 
 Tags are strict. A show earns one only if most episodes fit the plain
@@ -49,8 +50,9 @@ hand and nothing is called at runtime.
 | Philosophy | 107.5 | 4: Philosophize This!, Partially Examined Life, Very Bad Wizards, Making Sense |
 
 Deep plus Philosophy leaves Philosophize This!, Partially Examined Life and
-Making Sense. Comedy plus Tech leaves My First Million. Desi plus Comedy
-plus Tech is honestly empty and the tap is refused.
+Making Sense. Comedy plus Tech leaves My First Million. Tech then Philosophy
+has no match, so Tech deselects and Philosophy plays alone. Desi plus Comedy
+then Tech drops Desi and keeps Comedy plus Tech.
 
 ## How it works
 
