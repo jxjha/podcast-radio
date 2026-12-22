@@ -97,12 +97,6 @@ then Tech drops Desi and keeps Comedy plus Tech.
   changing station or category mix. A TOPIC jump or wheel seek inside the
   same episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
-- Playback speed. Long-press the red play bar (550ms) to cycle 1x,
-  1.25x, 1.5x, 2x and back to 1x; short press stays play/pause and the
-  click after a hold is swallowed. The LCD flashes the rate and keeps a
-  small marker while it is not 1x. The choice is remembered on the
-  device, reapplied across episode changes, and pitch is preserved
-  where the browser supports it. The S key cycles speed on a keyboard.
 - Share snippet. The etched share button beside the red play bar sends
   the current moment as a link, and saved and history rows in the Guide
   share too. The link carries the episode and timestamp in the URL
@@ -126,20 +120,6 @@ then Tech drops Desi and keeps Comedy plus Tech.
   it. Fast knob spins are throttled
   and inertia does not buzz on its own. Reduced-motion defaults it off,
   and INFO has a remembered on/off toggle.
-- Text flipper (experiment). A thin brass toggle on a walnut plate sits right of
-  the spectrum, with an etched TEXT label and a warm amber pilot light. The
-  light comes on and the switch activates only when the current episode
-  has a publisher transcript. Off is the default and shows the waves.
-  Flip it up and the waves become an analog typewriter transcript screen,
-  synced to the voices, current line typed as it is spoken, tap a line to
-  jump there. If the next episode has no transcript, the radio returns to
-  waves, the light goes off and the switch is inert. Transcript text is
-  fetched lazily from the publisher URL in the feed (podcast:transcript),
-  never bundled and never invented. Coverage in the current bundle is 165
-  of 1,053 episodes: Lenny 40/40, From First Principles 40/40, Diary of a
-  CEO 40/40, Dwarkesh 39/40 and Acquired 6/40. Acquired's transcript host
-  also sends no CORS header, so those may show the blocked message in the
-  browser. The flipper choice is remembered where a transcript exists.
 
 ## Stack
 
