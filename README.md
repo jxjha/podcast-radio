@@ -1,17 +1,87 @@
 # Podcast Radio
 
-Single-page podcast radio. Static site - no build step, no server, no API keys.
-Audio streams directly from each podcast publisher's feed.
+Janmesh's dial. A single page podcast radio built from taste, not an algorithm.
 
-## Deploy on Vercel
-Option A (drag and drop): unzip, then drag the unzipped folder onto vercel.com/new (or use `vercel deploy` in the folder).
-Option B (CLI): `npm i -g vercel`, then in this folder run `vercel --prod`.
-Framework preset: Other. Build command: none. Output directory: . (root)
+Live: https://podcast-radio.vercel.app
 
-## Custom domain
-Vercel project -> Settings -> Domains -> add your domain and follow the DNS instructions.
+Instead of recommending episodes to friends one by one, Janmesh curated the
+shows he actually listens to into a radio. Press play. The radio picks the
+episode and drops you at a fresh topic. Every creator is credited in the app,
+the artwork links out to the show, and audio streams directly from each
+publisher's own feed. Nothing is hosted or re-uploaded here.
 
-## Notes
-- index.html is fully self-contained (episode pool baked in).
-- To refresh episodes/stations, ask Menaka for a new bundle and redeploy.
-- For background play on iPhone: open in Safari, Share -> Add to Home Screen.
+## Stations
+
+Five presets, 12 shows, 453 long form episodes baked into the page.
+
+| Preset | Frequency | Shows |
+| --- | --- | --- |
+| All Stations | 87.5 | All 12 shows |
+| The Deep End | 91.1 | Lex Fridman Podcast, Joe Rogan Experience, Prakhar Gupta PGX |
+| Desi Longform | 94.3 | Dostcast, Ranveer TRS, WTF by Nikhil Kamath |
+| Comedy Chaos | 98.7 | Theo Von This Past Weekend, Untriggered with AminJaz, The Internet Said So, You Should Know Podcast |
+| Mind & Cinema | 103.5 | Jay Shetty On Purpose, Chalchitra Talks |
+
+## How it works
+
+- Chapter hopping. When an episode starts, playback jumps to a random chapter
+  or topic start when chapter data exists, so you land as a new topic is being
+  introduced. Without chapters it jumps to a random point in the episode.
+  Sponsor chapters are skipped. The TOPIC button hops again inside the same
+  episode. SCAN picks a random next episode.
+- Weighting. Selection is two stage: pick a show by weight, then an episode
+  uniformly inside it, so a huge back catalogue does not swamp the dial.
+  Janmesh's four favourites (Prakhar Gupta PGX, Untriggered, Dostcast and
+  You Should Know Podcast) carry 3x weight.
+- The tuner knob drags or arrow keys between stations. Pressing its centre
+  plays or pauses. The eye icon shuffles between seven tactile chassis
+  finishes: Iron, Sage, Arctic, Desert, Steel, Walnut and Milspec.
+- Background playback uses the Media Session API for lock screen controls.
+  On iPhone, open the site in Safari and use Share, then Add to Home Screen,
+  for the best background behaviour.
+- The programme guide lists every show with credit and a link out.
+
+## Stack
+
+One self contained `index.html` (about 2 MB). Plain HTML, CSS and vanilla
+JavaScript. No build step, no server, no API keys, no accounts. Episode data,
+cover art, the favicon and the web app manifest are inlined, so the page works
+as a single file. Fonts load from Google Fonts. Audio streams from publisher
+feeds at play time, so listening counts for the creators.
+
+`vercel.json` only sets clean URLs and a must-revalidate cache header.
+
+## Run it
+
+Open `index.html` in a browser, or serve the folder:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then visit http://localhost:8000.
+
+## Deploy
+
+The Vercel project `podcast-radio` is linked to this GitHub repository
+(`jxjha/podcast-radio`). Pushing to `main` deploys to production at
+https://podcast-radio.vercel.app automatically. Framework preset: Other.
+Build command: none. Output directory: the repository root.
+
+To refresh episodes or stations, the episode pool inside `index.html` needs a
+new bundle. There is no live feed fetching in the page, by design.
+
+## Honest limits
+
+- WhatsApp and Instagram in-app browsers can stop playback when you switch
+  away. The app detects this and shows an "open in Safari" banner. Use Safari
+  or the home screen app for background play.
+- Real Safari background playback on a physical iPhone is still being tested.
+  Lock screen controls are wired up, but treat background play as best effort
+  until that test passes.
+- Episode data is a snapshot. New episodes appear only when the bundle is
+  refreshed and redeployed.
+- Chapter hopping depends on publisher chapter data. Shows without chapters
+  fall back to a random jump, which can land mid sentence.
+- First tuning can be slow on a weak connection, since audio streams from the
+  publisher and some feeds are large files.
