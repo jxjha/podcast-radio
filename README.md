@@ -44,7 +44,15 @@ Seven presets, 23 shows, 893 long form episodes baked into the page.
 - Background playback uses the Media Session API for lock screen controls.
   On iPhone, open the site in Safari and use Share, then Add to Home Screen,
   for the best background behaviour.
-- The programme guide lists every show with credit and a link out.
+- The programme guide lists every show with credit and a link out. The INFO
+  button explains the radio in Janmesh's words: snippets from his favourite
+  podcasters, the stations, the controls and the home screen tip.
+- FM static. A generated WebAudio hiss sits very low under the voices and
+  rises while scanning, changing station or hopping topic, then settles as
+  the new snippet starts. It is silent when paused, capped well below speech,
+  and can be turned off in INFO. The choice is remembered on the device.
+- Tapping the LCD screen (show name and episode title) opens the podcast.
+  The spectrum runs full width where the thumbnail tile used to be.
 
 ## Stack
 
