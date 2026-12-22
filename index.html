@@ -515,8 +515,10 @@
   })();
 
   /* ---------- interactive tuning dial ----------
-     Drag / scroll / arrow-key the dial: each detent point clicks
-     (bright tick tuning up, low thock tuning down). One to three
+     Drag / scroll / arrow-key the dial: each detent point gives a
+     tactile mechanical click, like a bakelite knob passing a pawl
+     (firmer/brighter tuning up, deeper/softer tuning down; a
+     weightier clunk when the needle snaps onto a station). One to three
      points off a station stop mixes in filtered-noise static and
      pulls the programme down; releasing there settles back onto
      the station. A fourth point crosses to the next stop — needle
@@ -530,7 +532,7 @@
   var dialStartX = 0, dialDownX = 0, dialDownAt = 0, dialWheelAcc = 0, dialSettleTimer = null;
   var PX_PER_POINT = 16, MHZ_PER_POINT = 0.35, POINTS_TO_NEXT = 4;
   var dialEl2 = $("dial"), needleEl = $("needle");
-  var actx = null, staticGain = null, noiseBuf = null;
+  var actx = null, staticGain = null, noiseBuf = null, clickBuf = null;
   function ensureDialAudio(){
     try {
       if (!actx) {
@@ -545,6 +547,11 @@
           last = (last + 0.04*white) / 1.04;
           data[i] = (last*3.2 + white*0.35) * 0.6;
         }
+        /* Plain white noise for the dial's mechanical contact clicks:
+           the pink-ish static buffer above is too mellow to snap. */
+        clickBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.25), actx.sampleRate);
+        var cdata = clickBuf.getChannelData(0);
+        for (var j=0;j<cdata.length;j++) cdata[j] = Math.random()*2 - 1;
         var src = actx.createBufferSource();
         src.buffer = noiseBuf; src.loop = true;
         var bp = actx.createBiquadFilter();
@@ -556,35 +563,57 @@
       if (actx.state === "suspended") actx.resume();
     } catch(e){}
   }
-  function clickSound(dir){
+  /* Old-radio detent, synthesised mechanically — no pitched tone and
+     no frequency sweep, so nothing chirps. Each click is three short
+     layers: (1) the pawl contact, a filtered noise burst; (2) the
+     knob/cabinet body, a low fixed-frequency thock that dies in tens
+     of milliseconds; (3) a fainter second contact a few ms later as
+     the mechanism settles. Forward is a touch firmer and brighter,
+     backward a touch deeper and softer — a difference in body and
+     filter, not in musical pitch. heavy = snapping onto a station
+     (or hitting an end stop): deeper, weightier clunk. A little
+     per-click jitter keeps successive detents from sounding stamped
+     out by a machine. */
+  function clickSound(dir, heavy){
     if (!actx) return;
     try {
       var t = actx.currentTime;
-      var osc = actx.createOscillator(), g = actx.createGain();
-      if (dir > 0) { /* forward: bright, high, short */
-        osc.type = "square";
-        osc.frequency.setValueAtTime(2350, t);
-        osc.frequency.exponentialRampToValueAtTime(1480, t + 0.032);
-        g.gain.setValueAtTime(0.055, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-      } else { /* backward: low, round, longer thock */
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, t);
-        osc.frequency.exponentialRampToValueAtTime(520, t + 0.065);
-        g.gain.setValueAtTime(0.14, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+      var jit = 0.96 + Math.random() * 0.08;
+      function contact(at, freq, q, peak, decay){
+        var src = actx.createBufferSource();
+        src.buffer = clickBuf || noiseBuf;
+        var bp = actx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = freq * jit; bp.Q.value = q;
+        var g = actx.createGain();
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(peak, at + 0.0015);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+        src.connect(bp); bp.connect(g); g.connect(actx.destination);
+        src.start(at, Math.random() * 0.15); src.stop(at + decay + 0.02);
       }
-      osc.connect(g); g.connect(actx.destination);
-      osc.start(t); osc.stop(t + 0.1);
-      var nsrc = actx.createBufferSource(); nsrc.buffer = noiseBuf;
-      var nf = actx.createBiquadFilter();
-      nf.type = dir > 0 ? "highpass" : "lowpass";
-      nf.frequency.value = dir > 0 ? 3200 : 850;
-      var ng = actx.createGain();
-      ng.gain.setValueAtTime(dir > 0 ? 0.05 : 0.09, t);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + (dir > 0 ? 0.03 : 0.06));
-      nsrc.connect(nf); nf.connect(ng); ng.connect(actx.destination);
-      nsrc.start(t, Math.random()); nsrc.stop(t + 0.09);
+      function body(at, freq, peak, decay){
+        var osc = actx.createOscillator(), g = actx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * jit; /* fixed: a thock, not a chirp */
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(peak, at + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+        osc.connect(g); g.connect(actx.destination);
+        osc.start(at); osc.stop(at + decay + 0.02);
+      }
+      if (heavy) { /* station snap: deep clunk, longer settle */
+        contact(t, 1050, 0.9, 0.22, 0.038);
+        body(t, 118, 0.19, 0.095);
+        contact(t + 0.014, 720, 1.0, 0.09, 0.030);
+      } else if (dir > 0) { /* forward: firmer, brighter contact */
+        contact(t, 2150, 1.15, 0.17, 0.020);
+        body(t, 192, 0.085, 0.048);
+        contact(t + 0.008, 1350, 1.1, 0.055, 0.014);
+      } else { /* backward: deeper, softer contact */
+        contact(t, 1520, 1.05, 0.145, 0.024);
+        body(t, 158, 0.095, 0.058);
+        contact(t + 0.010, 980, 1.05, 0.045, 0.016);
+      }
     } catch(e){}
   }
   var STATIC_LEVELS = [0, 0.014, 0.04, 0.085];
@@ -622,8 +651,9 @@
   }
   function stepDial(dir){
     var p = dialPoints + dir;
-    clickSound(dir);
-    if (p >= POINTS_TO_NEXT || p <= -POINTS_TO_NEXT) {
+    var crossing = (p >= POINTS_TO_NEXT || p <= -POINTS_TO_NEXT);
+    clickSound(dir, crossing); /* crossing snaps (or end-stops) with a clunk */
+    if (crossing) {
       if (commitStation(dir)) return;
       dialPoints = dir > 0 ? 3 : -3; /* end stop: stay off-tune until release */
     } else {
@@ -681,7 +711,7 @@
         if (d < bestD) { bestD = d; best = i; }
       });
       if (best !== dialAnchor) {
-        clickSound(best > dialAnchor ? 1 : -1);
+        clickSound(best > dialAnchor ? 1 : -1, true);
         dialPoints = 0;
         try { audio.volume = 1; } catch(err){}
         selectStation(STATIONS[best].id, true);
