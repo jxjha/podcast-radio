@@ -458,6 +458,10 @@
     opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; white-space:nowrap; }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
   .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  /* Haptic trial: rendered but off-screen. display:none can stop the
+     iOS switch haptic, so this stays a real, tiny switch. */
+  .haptic-switch{ position:fixed; left:-48px; top:0; width:1px; height:1px;
+    opacity:.01; overflow:hidden; pointer-events:none; }
 
   /* ---------- INFO OVERLAY ---------- */
   .info{ position:fixed; inset:0; z-index:61; background:var(--cabinet); color:var(--ink);
@@ -625,6 +629,10 @@
       <div class="txt"><b>FM hiss</b>A very low static under the voices. It rises when the podcast changes, not when you hop topic or seek with the wheel inside one episode.</div>
       <button class="static-toggle mould" id="btnStatic" aria-pressed="true" aria-label="Toggle FM static hiss"><span class="led" aria-hidden="true"></span><span id="staticLbl">STATIC ON</span></button>
     </div>
+    <div class="static-row">
+      <div class="txt"><b>Haptic trial</b>Just a few touches for now: knob detents, the station or end-stop thump, and the red play bar.</div>
+      <button class="static-toggle mould" id="btnHaptic" aria-pressed="true" aria-label="Toggle haptic trial"><span class="led" aria-hidden="true"></span><span id="hapticLbl">HAPTIC ON</span></button>
+    </div>
     <h3>Good to <span>know</span></h3>
     <p>Every show belongs to its creators. Audio streams from their publishers, so listening counts for them. Tap the screen to open the show.</p>
     <p>On iPhone, open this in Safari, tap Share, then Add to Home Screen. It behaves like an app and keeps playing in the background.</p>
@@ -632,6 +640,7 @@
   </div>
 </section>
 
+<label class="haptic-switch" id="hapticSwitchLabel" aria-hidden="true"><input id="hapticSwitch" type="checkbox" switch tabindex="-1" /></label>
 <div class="toast" id="toast" role="status"></div>
 <div class="sr" aria-live="polite" id="srLive"></div>
 
@@ -926,18 +935,76 @@
       }
     } catch(e){}
   }
-  /* Every moulded key lands with the same mechanical thock. */
+  /* ---------- haptic trial: only a few things, easy to remove ----------
+     Trial scope only: knob detent ticks, station snap / seek end-stop
+     thump, and the red play bar. No other button buzzes yet. Android
+     uses navigator.vibrate. iOS Safari has no vibrate API, so a real
+     touch gesture toggles a hidden native switch input, which is the
+     known Safari haptic trick. Reduced-motion defaults it off unless
+     the listener explicitly turns it on in Info. */
+  var hapticReducedMotion = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var hapticStored = null;
+  try { hapticStored = localStorage.getItem("podcast-radio-haptic"); } catch(e){}
+  var hapticEnabled = hapticStored == null ? !hapticReducedMotion : hapticStored === "1";
+  var hapticLastTouchAt = 0, hapticLastAt = {};
+  function noteHapticTouch(e){
+    if (e && (e.pointerType === "touch" || e.pointerType === "pen"))
+      hapticLastTouchAt = Date.now();
+  }
+  document.addEventListener("pointerdown", noteHapticTouch, true);
+  document.addEventListener("pointermove", noteHapticTouch, true);
+  function iosSwitchPulse(times){
+    var label = $("hapticSwitchLabel");
+    if (!label) return;
+    try { label.click(); } catch(e){}
+    if (times > 1) setTimeout(function(){ try { label.click(); } catch(e){} }, 75);
+  }
+  function haptic(kind){
+    if (!hapticEnabled) return;
+    var now = Date.now();
+    var minGap = kind === "detent" ? 90 : kind === "play" ? 180 : 320;
+    if (hapticLastAt[kind] && now - hapticLastAt[kind] < minGap) return;
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate(kind === "detent" ? 8 : kind === "play" ? 14 : [18, 35, 26]);
+        hapticLastAt[kind] = now;
+        return;
+      }
+    } catch(e){}
+    /* iOS switch pulse only straight after a real touch or pen gesture. */
+    if (now - hapticLastTouchAt > 1200) return;
+    iosSwitchPulse(kind === "thump" ? 2 : 1);
+    hapticLastAt[kind] = now;
+  }
+  function updateHapticUi(){
+    var b = $("btnHaptic"); if (!b) return;
+    b.setAttribute("aria-pressed", hapticEnabled ? "true" : "false");
+    $("hapticLbl").textContent = hapticEnabled ? "HAPTIC ON" : "HAPTIC OFF";
+  }
+  $("btnHaptic").addEventListener("click", function(){
+    hapticEnabled = !hapticEnabled;
+    try { localStorage.setItem("podcast-radio-haptic", hapticEnabled ? "1" : "0"); } catch(e){}
+    updateHapticUi();
+    showToast(hapticEnabled ? "Haptic trial on" : "Haptic trial off");
+  });
+  updateHapticUi();
+  $("btnPlay").addEventListener("pointerdown", function(e){
+    if (e.pointerType === "touch" || e.pointerType === "pen") haptic("play");
+  });
+
+  /* Every moulded key lands with the same mechanical thock. Sound only;
+     haptics stay limited to the trial call sites above and below. */
   document.addEventListener("pointerdown", function(e){
     var b = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!b || b.disabled) return;
     ensureDialAudio(); clickSound(1, false);
-    try { if (navigator.vibrate) navigator.vibrate(6); } catch(err){}
   }, true);
 
   var knobRotor = $("knobRotor"), knobTicks = $("knobTicks");
   var wheelAngle = 0;                 /* cumulative degrees, CSS clockwise positive */
   var wheelVelocity = 0;              /* degrees per second */
-  var wheelDragging = false, wheelPointerId = null;
+  var wheelDragging = false, wheelPointerId = null, wheelTouchActive = false;
   var wheelLastPointerAngle = null, wheelLastMoveAt = 0;
   var wheelDownX = 0, wheelDownY = 0, wheelDownAt = 0, wheelDownDist = 0;
   var wheelTotalRotation = 0, wheelRect = null;
@@ -1085,7 +1152,7 @@
   function cancelWheelSeek(){
     if (wheelSeekActive) commitWheelSeek(true);
     stopWheelSpin();
-    wheelDragging = false; wheelPointerId = null; wheelVelocity = 0;
+    wheelDragging = false; wheelPointerId = null; wheelTouchActive = false; wheelVelocity = 0;
     if (dialEl2) dialEl2.classList.remove("dragging", "spinning");
     if (wheelSeekCommitTimer) {
       clearTimeout(wheelSeekCommitTimer); wheelSeekCommitTimer = null;
@@ -1100,11 +1167,21 @@
     wheelAngle += deltaDegrees;
     setWheelAngle();
     wheelDetentAcc += deltaDegrees;
-    var now = Date.now();
-    if (Math.abs(wheelDetentAcc) >= DETENT_DEGREES && now - wheelLastDetentAt > 70) {
-      clickSound(wheelDetentAcc > 0 ? 1 : -1, false, true);
-      try { if (navigator.vibrate) navigator.vibrate(2); } catch(e){}
-      wheelDetentAcc = 0; wheelLastDetentAt = now;
+    var detentSteps = 0;
+    while (Math.abs(wheelDetentAcc) >= DETENT_DEGREES) {
+      wheelDetentAcc -= (wheelDetentAcc > 0 ? DETENT_DEGREES : -DETENT_DEGREES);
+      detentSteps++;
+    }
+    if (detentSteps) {
+      var now = Date.now();
+      if (now - wheelLastDetentAt > 70) {
+        clickSound(deltaDegrees > 0 ? 1 : -1, false, true);
+        wheelLastDetentAt = now;
+      }
+      /* One coalesced tick per detent crossing, throttled inside haptic(),
+         and only while a finger is actually on the wheel. A fast flick
+         or inertia spin never becomes a continuous buzz. */
+      if (wheelDragging && wheelTouchActive) haptic("detent");
     }
     if (!beginWheelSeek()) {
       var hint = $("knobHint");
@@ -1127,7 +1204,12 @@
     wheelSeekOffset += deltaDegrees * SECONDS_PER_DEGREE;
     var dur = wheelDuration();
     var max = dur > 0 ? Math.max(0, dur - 0.25) : Infinity;
-    wheelSeekTarget = Math.max(0, Math.min(max, wheelSeekStart + wheelSeekOffset));
+    var rawWheelTarget = wheelSeekStart + wheelSeekOffset;
+    wheelSeekTarget = Math.max(0, Math.min(max, rawWheelTarget));
+    if (wheelDragging && wheelTouchActive &&
+        ((rawWheelTarget < 0 && wheelSeekTarget === 0 && deltaDegrees < 0) ||
+         (isFinite(max) && rawWheelTarget > max && wheelSeekTarget === max && deltaDegrees > 0)))
+      haptic("thump"); /* seek end-stop */
     wheelSeekOffset = wheelSeekTarget - wheelSeekStart; /* no unwinding at bounds */
     showWheelSeekFeedback();
     scheduleWheelSeekCommit(Math.max(0, 220 - (Date.now() - wheelSeekLastCommitAt)));
@@ -1187,6 +1269,7 @@
     wheelRect = dialEl2.getBoundingClientRect();
     var p = pointerAngle(e);
     wheelDragging = true; wheelPointerId = e.pointerId;
+    wheelTouchActive = e.pointerType === "touch" || e.pointerType === "pen";
     wheelLastPointerAngle = p.dist > 12 ? p.angle : null;
     wheelLastMoveAt = performance.now();
     wheelDownX = e.clientX; wheelDownY = e.clientY; wheelDownAt = Date.now();
@@ -1219,7 +1302,7 @@
   });
   function endWheelDrag(e){
     if (!wheelDragging || (e && e.pointerId !== wheelPointerId)) return;
-    wheelDragging = false; wheelPointerId = null;
+    wheelDragging = false; wheelPointerId = null; wheelTouchActive = false;
     dialEl2.classList.remove("dragging");
     var isTap = e && Math.abs(e.clientX - wheelDownX) < 6 &&
       Math.abs(e.clientY - wheelDownY) < 6 &&
@@ -1310,7 +1393,7 @@
   }
   /* Presets toggle categories in and out of the intersection. */
   function toggleCategory(id){
-    if (id === "all") { applySelection([], true, true); return; }
+    if (id === "all") { applySelection([], true, true); haptic("thump"); return; }
     var next = state.cats.indexOf(id) > -1
       ? state.cats.filter(function(c){ return c !== id; })
       : state.cats.concat([id]);
@@ -1321,6 +1404,7 @@
       return;
     }
     applySelection(next, true, true);
+    haptic("thump"); /* station snap */
   }
 
   var ICON_REPLAY = '<svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9a8 8 0 1 1-.6 5"/><path d="M4 4v5h5" fill="none"/></svg>';
@@ -1559,6 +1643,7 @@
       selectStation(stationOf(k).id, false);
       setGuide(false);
       tuneIn(k);
+      haptic("thump"); /* station snap */
     });
   });
 

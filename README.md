@@ -96,6 +96,13 @@ plus Tech is honestly empty and the tap is refused.
   same episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
 - Tapping the LCD screen (show name and episode title) opens the podcast.
+- Haptic trial. Only a few touches for now: a light tick at each knob
+  detent while seeking, a firmer thump when a station selection snaps in
+  or the seek wheel hits an end-stop, and a soft press on the red play
+  bar. Android uses the Vibration API; iOS Safari uses a hidden native
+  switch toggle from a real touch gesture. Fast knob spins are throttled
+  and inertia does not buzz on its own. Reduced-motion defaults it off,
+  and INFO has a remembered on/off toggle.
 - CC flipper (experiment). A tactile flipper switch sits right of the
   spectrum. Off is the default and shows the waves. Flip it up and the
   waves become an analog typewriter transcript screen, synced to the
