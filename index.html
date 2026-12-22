@@ -290,44 +290,61 @@
   .tx-msg{ font-size:12.5px; line-height:1.55; padding:2px 0; }
   .tx-msg .big{ font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:11px; color:var(--viz1); }
   .tx-msg .chap{ color:var(--lcd-ink); }
-  /* old bakelite bat flipper: moulded escutcheon, throw travel, pilot jewel */
-  .tx-flip{ flex:none; width:52px; height:clamp(56px,12.5cqh,112px); border-radius:10px; padding:6px 0 5px;
-    display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:3px;
-    color:#e8dcc2; background:linear-gradient(155deg,#4a3421,#24150d 58%,#160d08);
-    box-shadow:0 4px 0 rgba(0,0,0,.6), 0 8px 16px rgba(0,0,0,.35),
-      inset 0 1px 0 rgba(255,235,200,.35), inset 0 -10px 15px rgba(0,0,0,.65);
+  /* thin brass toggle on walnut plate, after Janmesh reference: slender
+     cylindrical lever, ball tip, round brass escutcheon, pilot jewel */
+  .tx-flip{ flex:none; width:52px; height:clamp(56px,12.5cqh,112px); border-radius:8px; padding:6px 0 5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:2px;
+    color:#f0e2c4;
+    background:
+      repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 1px,transparent 1px 5px,rgba(255,205,150,.05) 5px 6px,transparent 6px 11px),
+      repeating-linear-gradient(178deg,rgba(30,14,5,.22) 0 2px,transparent 2px 7px,rgba(255,190,130,.06) 7px 8px,transparent 8px 15px),
+      linear-gradient(155deg,#6e4526,#4a2a16 42%,#5d371d 68%,#331b0d);
+    box-shadow:0 4px 0 rgba(0,0,0,.55), 0 8px 16px rgba(0,0,0,.35),
+      inset 0 1px 0 rgba(255,220,175,.4), inset 0 -10px 15px rgba(0,0,0,.55),
+      inset 1px 0 0 rgba(255,205,150,.14), inset -1px 0 0 rgba(0,0,0,.4);
     transition:opacity .18s ease, filter .18s ease, transform .05s ease, box-shadow .05s ease; }
-  .tx-flip .lbl{ font-size:9.5px; font-weight:900; letter-spacing:.16em; color:#e8dcc2;
+  .tx-flip .lbl{ font-size:9px; font-weight:900; letter-spacing:.22em; color:#f3e5c2;
     text-shadow:0 1px 0 rgba(255,235,200,.35), 0 -1px 2px rgba(0,0,0,.85); }
-  .tx-plate{ width:30px; flex:1; min-height:28px; border-radius:7px; position:relative;
-    background:linear-gradient(160deg,#6b5636,#3b2a18 55%,#211407);
-    box-shadow:inset 0 1px 0 rgba(255,235,200,.45), inset 0 -2px 5px rgba(0,0,0,.75),
-      inset 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.14); }
-  .tx-plate::before,.tx-plate::after{ content:""; position:absolute; left:50%; width:5px; height:5px;
-    margin-left:-2.5px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#e8d9ae,#8a713f 58%,#4a3818);
-    box-shadow:inset 0 -1px 1px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.55); }
-  .tx-plate::before{ top:3px; } .tx-plate::after{ bottom:3px; }
-  .tx-slot{ position:absolute; left:50%; top:13%; bottom:13%; width:9px; margin-left:-4.5px;
-    border-radius:5px; background:linear-gradient(180deg,#090503,#1d1007);
-    box-shadow:inset 0 3px 7px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,235,200,.25); }
-  .tx-bat{ position:absolute; left:50%; top:50%; width:11px; height:58%; min-height:24px;
-    border-radius:6px 6px 8px 8px; transform-origin:50% 12%;
-    transform:translate(-50%,-18%) rotateX(24deg);
-    background:linear-gradient(90deg,#120a06,#4a2c18 34%,#7a4b28 52%,#2a170d 82%,#0d0704);
-    box-shadow:0 7px 8px rgba(0,0,0,.65), inset 1px 0 1px rgba(255,220,170,.35),
-      inset -2px 0 3px rgba(0,0,0,.65), inset 0 -7px 8px rgba(0,0,0,.55);
+  /* plate area holds the ring; brass screws top and bottom */
+  .tx-plate{ width:36px; flex:1; min-height:30px; position:relative; }
+  .tx-plate::before,.tx-plate::after{ content:""; position:absolute; left:50%; width:7px; height:7px;
+    margin-left:-3.5px; border-radius:50%; z-index:3;
+    background:
+      linear-gradient(38deg,transparent 42%,rgba(70,45,10,.85) 46% 54%,transparent 58%),
+      radial-gradient(circle at 35% 28%,#ffe9b0,#c99a3f 55%,#7a5514 88%);
+    box-shadow:inset 0 -1px 1px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,240,200,.7), 0 1px 2px rgba(0,0,0,.6); }
+  .tx-plate::before{ top:0; } .tx-plate::after{ bottom:0; transform:rotate(64deg); }
+  /* round brass escutcheon ring with dark centre hole */
+  .tx-slot{ position:absolute; left:50%; top:50%; width:27px; height:27px;
+    transform:translate(-50%,-50%); border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%,#160b04 0 24%,#3a2408 30%,transparent 38%),
+      conic-gradient(from 210deg,#8a5f18,#e8c268 18%,#a67c28 38%,#f4d98a 55%,#8a5f18 74%,#d9b155 90%,#8a5f18);
+    box-shadow:0 2px 5px rgba(0,0,0,.65), inset 0 1px 2px rgba(255,244,205,.85),
+      inset 0 -2px 3px rgba(70,45,5,.8), inset 0 0 0 1px rgba(60,38,5,.55); }
+  /* slender brass bat: thin cylinder from ring centre, ball tip */
+  .tx-bat{ position:absolute; left:50%; top:50%; width:5px; height:46%; min-height:18px; z-index:2;
+    border-radius:3px; transform-origin:50% 0;
+    transform:translateX(-50%) rotateX(16deg);
+    background:linear-gradient(90deg,#6e4a10,#b98a2e 30%,#f0d488 52%,#c99a3f 74%,#5d3d0c);
+    box-shadow:3px 7px 7px rgba(0,0,0,.55), inset 1px 0 1px rgba(255,244,205,.8),
+      inset -1px 0 1px rgba(70,45,5,.7);
     transition:transform .17s cubic-bezier(.25,1.55,.35,1), box-shadow .17s ease; }
-  .tx-bat::after{ content:""; position:absolute; left:50%; bottom:-3px; width:15px; height:15px;
-    margin-left:-7.5px; border-radius:50%;
-    background:radial-gradient(circle at 35% 28%,#8a5a33,#3a2111 58%,#140a05);
-    box-shadow:0 4px 6px rgba(0,0,0,.65), inset 0 1px 1px rgba(255,220,170,.45),
-      inset 0 -4px 6px rgba(0,0,0,.7); }
-  .tx-flip[aria-pressed="true"] .tx-bat{ transform:translate(-50%,-82%) rotateX(-24deg);
-    box-shadow:0 -6px 8px rgba(0,0,0,.55), inset 1px 0 1px rgba(255,220,170,.35),
-      inset -2px 0 3px rgba(0,0,0,.65), inset 0 7px 8px rgba(0,0,0,.45); }
-  .tx-flip[aria-pressed="true"] .tx-bat::after{ bottom:auto; top:-3px; }
-  .tx-pilot{ width:11px; height:11px; border-radius:50%; flex:none;
+  .tx-bat::before{ content:""; position:absolute; left:50%; top:-4px; width:9px; height:9px;
+    margin-left:-4.5px; border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#fff0bc,#d9b155 55%,#7a5514);
+    box-shadow:inset 0 -2px 3px rgba(70,45,5,.75), 0 1px 3px rgba(0,0,0,.6); }
+  .tx-bat::after{ content:""; position:absolute; left:50%; bottom:-4px; width:10px; height:10px;
+    margin-left:-5px; border-radius:50%;
+    background:radial-gradient(circle at 34% 26%,#fff3c4,#e3bc5e 48%,#8a5f18 92%);
+    box-shadow:2px 4px 6px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,248,220,.9),
+      inset 0 -3px 4px rgba(70,45,5,.75); }
+  .tx-flip[aria-pressed="true"] .tx-bat{ transform:translateX(-50%) translateY(-100%) rotateX(-16deg);
+    box-shadow:3px -6px 7px rgba(0,0,0,.5), inset 1px 0 1px rgba(255,244,205,.8),
+      inset -1px 0 1px rgba(70,45,5,.7); }
+  .tx-flip[aria-pressed="true"] .tx-bat::after{ bottom:auto; top:-4px; }
+  .tx-flip[aria-pressed="true"] .tx-bat::before{ top:auto; bottom:-4px; }
+  .tx-pilot{ width:10px; height:10px; border-radius:50%; flex:none;
     background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),transparent 48%),#2a1608;
     box-shadow:inset 0 2px 3px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,220,170,.22),
       0 0 0 2px rgba(0,0,0,.35); transition:background .18s ease, box-shadow .18s ease; }
@@ -340,7 +357,7 @@
     box-shadow:0 0 12px rgba(255,190,70,1), 0 0 26px rgba(255,140,20,.75),
       inset 0 -2px 3px rgba(120,45,0,.65), 0 0 0 2px rgba(0,0,0,.35); }
   @keyframes txpilot{ 50%{ filter:brightness(1.22); } }
-  .tx-flip[disabled]{ opacity:.52; filter:saturate(.45); cursor:not-allowed; }
+  .tx-flip[disabled]{ opacity:.55; filter:saturate(.4) brightness(.82); cursor:not-allowed; }
   .tx-flip[disabled]:active{ transform:none; }
   @media (prefers-reduced-motion: reduce){
     .tx-bat{ transition:none; } .tx-flip.tx-available .tx-pilot{ animation:none; } }
@@ -654,7 +671,7 @@
       <li><b>Topic</b>Same episode, new topic.</li>
       <li><b>Wheel</b>Drag around it to seek backward or forward inside the episode. It spins with a flick. Press the centre to save the episode.</li>
       <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
-      <li><b>Text flipper</b>The amber pilot light comes on only when the publisher provides a transcript. Flip the old bat switch up and the waves become a typewriter transcript, synced to the voices. That is Dwarkesh, Lenny, FFPod, Diary of a CEO and some Acquired so far. With no transcript the light stays off, the switch stays put and the waves keep playing. Tap a line to jump there. Flip down for waves.</li>
+      <li><b>Text flipper</b>The amber pilot light comes on only when the publisher provides a transcript. Flip the thin brass toggle up and the waves become a typewriter transcript, synced to the voices. That is Dwarkesh, Lenny, FFPod, Diary of a CEO and some Acquired so far. With no transcript the light stays off, the switch stays put and the waves keep playing. Tap a line to jump there. Flip down for waves.</li>
       <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
     </ul>
     <h3>The <span>static</span></h3>

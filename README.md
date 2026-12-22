@@ -105,8 +105,8 @@ then Tech drops Desi and keeps Comedy plus Tech.
   switch toggle from a real touch gesture. Fast knob spins are throttled
   and inertia does not buzz on its own. Reduced-motion defaults it off,
   and INFO has a remembered on/off toggle.
-- Text flipper (experiment). An old bakelite bat switch sits right of the
-  spectrum, with an etched TEXT label and a warm amber pilot light. The
+- Text flipper (experiment). A thin brass toggle on a walnut plate sits right of
+  the spectrum, with an etched TEXT label and a warm amber pilot light. The
   light comes on and the switch activates only when the current episode
   has a publisher transcript. Off is the default and shows the waves.
   Flip it up and the waves become an analog typewriter transcript screen,
