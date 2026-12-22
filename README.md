@@ -96,7 +96,18 @@ plus Tech is honestly empty and the tap is refused.
   same episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
 - Tapping the LCD screen (show name and episode title) opens the podcast.
-  The spectrum runs full width where the thumbnail tile used to be.
+- CC flipper (experiment). A tactile flipper switch sits right of the
+  spectrum. Off is the default and shows the waves. Flip it up and the
+  waves become an analog typewriter transcript screen, synced to the
+  voices, current line typed as it is spoken, tap a line to jump there.
+  Transcript text is fetched lazily from the publisher URL in the feed
+  (podcast:transcript), never bundled and never invented. Coverage in the
+  current bundle is 165 of 1,053 episodes: Lenny 40/40, From First
+  Principles 40/40, Diary of a CEO 40/40, Dwarkesh 39/40 and Acquired
+  6/40. Every other show publishes no transcript in its feed, so the
+  screen says so and types the current chapter instead. Acquired's
+  transcript host also sends no CORS header, so those may show the
+  blocked message in the browser. The flipper choice is remembered.
 
 ## Stack
 
