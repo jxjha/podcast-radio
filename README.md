@@ -84,8 +84,10 @@ new bundle. There is no live feed fetching in the page, by design.
 ## Honest limits
 
 - WhatsApp and Instagram in-app browsers can stop playback when you switch
-  away. The app detects this and shows an "open in Safari" banner. Use Safari
-  or the home screen app for background play.
+  away. A page cannot force an external open, so the banner gives the real
+  menu steps (open in external browser) plus a copy link button. In Safari
+  on iOS, a dismissible hint explains Share, then Add to Home Screen, to use
+  it as an app.
 - Real Safari background playback on a physical iPhone is still being tested.
   Lock screen controls are wired up, but treat background play as best effort
   until that test passes.
