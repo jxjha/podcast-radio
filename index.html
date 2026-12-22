@@ -435,6 +435,8 @@
     border-radius:11px; display:grid; place-items:center; }
   .share-btn .etch-icon{ width:22px; height:22px; }
   .share-btn[disabled]{ opacity:.42; cursor:not-allowed; }
+  #lcdRate{ font-weight:800; letter-spacing:.06em; }
+  .play-btn{ -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
 
   /* speaker grille */
   .grille{ flex:none; height:15px; opacity:.55;
@@ -590,7 +592,7 @@
     </div>
     <div class="ep" id="lcdEp">Press play. The radio picks the episode &mdash; and drops you at a fresh topic.</div>
     <div class="chapter" id="lcdChapter"></div>
-    <div class="meta"><span id="lcdTime">--:-- / --:--</span><span id="lcdJump"></span></div>
+    <div class="meta"><span id="lcdTime">--:-- / --:--</span><span id="lcdRate" hidden></span><span id="lcdJump"></span></div>
     <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
   </div></a></div>
 
@@ -639,7 +641,7 @@
 
   <div class="play-tray">
     <button class="share-btn mould" id="btnShare" disabled aria-label="Share this snippet" title="Share this snippet"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></button>
-    <button class="play-btn" id="btnPlay" aria-label="Play"><span class="pwr-led" aria-hidden="true"></span><span class="icon" id="playIcon"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="play-lbl" id="playLbl">LIVE PLAY</span></button>
+    <button class="play-btn" id="btnPlay" aria-label="Play. Long-press to change playback speed."><span class="pwr-led" aria-hidden="true"></span><span class="icon" id="playIcon"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="play-lbl" id="playLbl">LIVE PLAY</span></button>
   </div>
 
   <div class="grille" aria-hidden="true"></div>
@@ -686,6 +688,7 @@
       <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
       <li><b>Text flipper</b>The amber pilot light comes on only when the publisher provides a transcript. Flip the thin brass toggle up and the waves become a typewriter transcript, synced to the voices. That is Dwarkesh, Lenny, FFPod, Diary of a CEO and some Acquired so far. With no transcript the light stays off, the switch stays put and the waves keep playing. Tap a line to jump there. Flip down for waves.</li>
       <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
+      <li><b>Speed</b>Long-press the red bar to cycle 1x, 1.25x, 1.5x, 2x and back. The LCD shows the rate, a small marker stays while it is not 1x, and the choice is remembered. Short press stays play and pause.</li>
       <li><b>Share</b>The etched share button beside play sends this exact snippet, episode and timestamp, as a link. Whoever opens it lands on the same moment and presses play. Saved and history rows in the Guide share too. No account, no tracking, the moment lives in the link itself.</li>
     </ul>
     <h3>The <span>static</span></h3>
@@ -1084,7 +1087,17 @@
         input.className = "haptic-overlay";
         input.tabIndex = -1;
         input.setAttribute("aria-hidden", "true");
+        if (target.id === "btnPlay") {
+          /* The overlay eats the real touch on iOS, so the long-press
+             speed gesture is timed here and the forwarded click is
+             swallowed when it fires. */
+          input.addEventListener("pointerdown", function(){ playPressStart(); });
+          ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+            input.addEventListener(ev, function(){ playPressEnd(); });
+          });
+        }
         input.addEventListener("click", function(){
+          if (target.id === "btnPlay" && playLongPressed()) return;
           if (!hapticEnabled) return;
           target.classList.add("haptic-pressed");
           setTimeout(function(){ target.classList.remove("haptic-pressed"); }, 130);
@@ -2181,6 +2194,7 @@
     var src = (n === 0) ? preferredUrl(ep) : alternateUrl(ep);
     if (n === 0 && target) src += "#t=" + target;
     audio.muted = (n < 2 && !!target);
+    applySpeed();
     audio.src = src;
     audio.load();
     armWatchdog(n === 0 ? 10000 : 7000);
@@ -2228,12 +2242,13 @@
     updatePositionState();
   });
   audio.addEventListener("playing", function(){
+    applySpeed();
     clearWatchdog();
     state.playing = true; state.everPlayed = true; state.autoScans = 0;
     setAir("live");
     $("playIcon").innerHTML = '<svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>';
     $("btnPlay").classList.add("playing");
-    $("btnPlay").setAttribute("aria-label", "Pause");
+    $("btnPlay").setAttribute("aria-label", "Pause. Long-press to change playback speed.");
     $("playLbl").textContent = "PAUSE";
     vizStart(); updatePositionState(); preloadNext();
     if (state.seekTarget != null) {
@@ -2266,7 +2281,7 @@
     audio.muted = false; state.seekTarget = null;
     $("playIcon").innerHTML = '<svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
     $("btnPlay").classList.remove("playing");
-    $("btnPlay").setAttribute("aria-label", "Play");
+    $("btnPlay").setAttribute("aria-label", "Play. Long-press to change playback speed.");
     $("playLbl").textContent = "LIVE PLAY";
     vizStop();
   });
@@ -2329,7 +2344,76 @@
     updatePositionState();
   }
   $("btnShare").addEventListener("click", function(){ shareCurrent(); });
+
+  /* ---------- playback speed: long-press the red bar ----------
+     Short press is play/pause, a 550ms hold cycles
+     1x, 1.25x, 1.5x, 2x, back to 1x. The hold fires once, the click
+     that follows it is swallowed, and moving off the bar cancels.
+     Rate is remembered and reapplied on every episode change. */
+  var SPEEDS = [1, 1.25, 1.5, 2];
+  var speedIdx = 0;
+  try {
+    var storedSpeed = parseFloat(localStorage.getItem("podcast-radio-speed"));
+    var si = SPEEDS.indexOf(storedSpeed);
+    if (si > -1) speedIdx = si;
+  } catch(e){}
+  function speedLabel(){ return (SPEEDS[speedIdx] % 1 === 0 ? SPEEDS[speedIdx].toFixed(0) : SPEEDS[speedIdx]) + "×"; }
+  function applySpeed(){
+    try {
+      audio.playbackRate = SPEEDS[speedIdx];
+      audio.preservesPitch = true;
+      audio.webkitPreservesPitch = true;
+      audio.mozPreservesPitch = true;
+    } catch(e){}
+    var r = $("lcdRate");
+    if (r) { r.hidden = speedIdx === 0; r.textContent = speedLabel(); }
+    updatePositionState();
+  }
+  var speedFlashTimer = null;
+  function cycleSpeed(){
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    try { localStorage.setItem("podcast-radio-speed", String(SPEEDS[speedIdx])); } catch(e){}
+    applySpeed();
+    showToast("Speed " + speedLabel());
+    $("srLive").textContent = "Playback speed " + speedLabel();
+    var jump = $("lcdJump"), prev = jump.textContent;
+    jump.textContent = "speed " + speedLabel();
+    if (speedFlashTimer) clearTimeout(speedFlashTimer);
+    speedFlashTimer = setTimeout(function(){
+      if (jump.textContent === "speed " + speedLabel()) jump.textContent = prev;
+    }, 1500);
+    haptic("thump");
+  }
+  var playPressTimer = null, playPressFiredAt = 0;
+  function playPressStart(){
+    playPressEnd();
+    playPressTimer = setTimeout(function(){
+      playPressTimer = null;
+      playPressFiredAt = Date.now();
+      cycleSpeed();
+    }, 550);
+  }
+  function playPressEnd(){
+    if (playPressTimer) { clearTimeout(playPressTimer); playPressTimer = null; }
+  }
+  function playLongPressed(){
+    return Date.now() - playPressFiredAt < 800;
+  }
+  (function wirePlayPress(){
+    var b = $("btnPlay");
+    b.addEventListener("pointerdown", function(e){
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      playPressStart();
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+      b.addEventListener(ev, playPressEnd);
+    });
+    b.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  })();
+  applySpeed();
+
   $("btnPlay").addEventListener("click", function(){
+    if (playLongPressed()) return; /* the hold already cycled speed */
     ensureDialAudio();
     if (state.sharedCue) {
       var cue = state.sharedCue; state.sharedCue = null;
@@ -2351,6 +2435,7 @@
     if (k === "escape") { setGuide(false); if (info.classList.contains("open")) setInfo(false); }
     else if (k === "i") setInfo(!info.classList.contains("open"));
     else if (k === "p") $("btnPlay").click();
+    else if (k === "s") cycleSpeed();
     else if (k === "n") $("btnScan").click();
     else if (k === "t" && !$("btnTopic").disabled) $("btnTopic").click();
     else if (k === "e") $("btnEye").click();

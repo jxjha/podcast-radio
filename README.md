@@ -97,6 +97,12 @@ then Tech drops Desi and keeps Comedy plus Tech.
   changing station or category mix. A TOPIC jump or wheel seek inside the
   same episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
+- Playback speed. Long-press the red play bar (550ms) to cycle 1x,
+  1.25x, 1.5x, 2x and back to 1x; short press stays play/pause and the
+  click after a hold is swallowed. The LCD flashes the rate and keeps a
+  small marker while it is not 1x. The choice is remembered on the
+  device, reapplied across episode changes, and pitch is preserved
+  where the browser supports it. The S key cycles speed on a keyboard.
 - Share snippet. The etched share button beside the red play bar sends
   the current moment as a link, and saved and history rows in the Guide
   share too. The link carries the episode and timestamp in the URL
