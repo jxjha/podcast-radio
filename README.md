@@ -10,19 +10,26 @@ episode and drops you at a fresh topic. Every creator is credited in the app,
 the artwork links out to the show, and audio streams directly from each
 publisher's own feed. Nothing is hosted or re-uploaded here.
 
-## Stations
+## Categories combine
 
-Seven presets, 23 shows, 893 long form episodes baked into the page.
+Seven presets, 23 shows, 893 long form episodes baked into the page. Every
+show carries category tags, and presets toggle: no category lit is All, one
+lit is that category, several lit is the intersection, only shows tagged
+with every lit category. Deep plus Desi leaves Prakhar, Dostcast, Ranveer
+and Dwarkesh. Comedy plus Tech leaves only FFPod, which is fine, it plays.
+A toggle that would empty the pool is refused with a message, so the radio
+never lands on dead air. All clears the mix. The tuner knob and Guide
+tune-in set a single station, clearing any mix.
 
-| Preset | Frequency | Shows |
+| Preset | Frequency | Shows tagged |
 | --- | --- | --- |
 | All Stations | 87.5 | All 23 shows |
-| The Deep End | 91.1 | Lex Fridman Podcast, Joe Rogan Experience, Prakhar Gupta PGX |
-| Desi Longform | 94.3 | Dostcast, Ranveer TRS, WTF by Nikhil Kamath |
-| Comedy Chaos | 98.7 | Theo Von This Past Weekend, Untriggered with AminJaz, The Internet Said So, You Should Know Podcast |
-| Mind & Cinema | 103.5 | Jay Shetty On Purpose, Chalchitra Talks |
-| Tech & Startups | 105.7 | Acquired, 20VC, All-In, BG2 Pod, Dwarkesh Podcast, Lenny's Podcast |
-| Philosophy | 107.5 | From First Principles (FFPod), Philosophize This!, The Partially Examined Life, Very Bad Wizards, Making Sense |
+| Deep | 91.1 | 12: Lex, Rogan, Prakhar, Dostcast, Ranveer, Theo Von, Acquired, Dwarkesh, FFPod, Philosophize This!, Partially Examined Life, Making Sense |
+| Desi | 94.3 | 9: Prakhar, Dostcast, Ranveer, WTF, Untriggered, Internet Said So, Jay Shetty, Chalchitra, Dwarkesh |
+| Comedy | 98.7 | 7: Rogan, Theo Von, Untriggered, Internet Said So, You Should Know, FFPod, Very Bad Wizards |
+| Mind | 103.5 | 6: Ranveer, Jay Shetty, Chalchitra, Lenny, Very Bad Wizards, Making Sense |
+| Tech | 105.7 | 9: Lex, WTF, Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny, FFPod |
+| Philosophy | 107.5 | 7: Jay Shetty, Dwarkesh, FFPod, Philosophize This!, Partially Examined Life, Very Bad Wizards, Making Sense |
 
 ## How it works
 
@@ -34,9 +41,11 @@ Seven presets, 23 shows, 893 long form episodes baked into the page.
 - Weighting. Selection is two stage: pick a show by weight, then an episode
   uniformly inside it, so a huge back catalogue does not swamp the dial.
   Janmesh's favourites (Prakhar Gupta PGX, Untriggered, Dostcast, You Should
-  Know Podcast and From First Principles) carry 3x weight. The Tech and
-  Philosophy stations have no other favourites, by his choice.
-- The tuner knob drags or arrow keys between stations. Pressing its centre
+  Know Podcast and From First Principles) carry 3x weight, inside whatever
+  pool a category intersection leaves. The Tech and Philosophy categories
+  have no other favourites, by his choice.
+- The tuner knob drags or arrow keys between single stations, clearing
+  any category mix. Pressing its centre
   saves the current episode (show, title, timestamp) to a saved list in the
   programme guide; pressing again unsaves. The big red button is play/pause.
   The eye icon shuffles between seven tactile chassis
@@ -48,8 +57,9 @@ Seven presets, 23 shows, 893 long form episodes baked into the page.
   button explains the radio in Janmesh's words: snippets from his favourite
   podcasters, the stations, the controls and the home screen tip.
 - FM static. A generated WebAudio hiss sits very low under the voices and
-  rises while scanning, changing station or hopping topic, then settles as
-  the new snippet starts. It is silent when paused, capped well below speech,
+  rises only when the podcast changes: scanning to a new episode, changing
+  station or category mix, or dial tuning. A TOPIC jump inside the same
+  episode gets no swell. It settles as the new snippet starts. It is silent when paused, capped well below speech,
   and can be turned off in INFO. The choice is remembered on the device.
 - Tapping the LCD screen (show name and episode title) opens the podcast.
   The spectrum runs full width where the thumbnail tile used to be.

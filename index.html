@@ -346,6 +346,7 @@
   .show-row .name{ font-weight:800; font-size:15px; line-height:1.25; }
   .show-row .sub{ font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
   .fav-star{ color:#e85a1e; margin-left:5px; }
+  .cat-tags{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.75; }
   .tune-btn{ flex:none; min-height:42px; padding:8px 13px; border-radius:9px;
     font-size:11.5px; font-weight:900; letter-spacing:.08em; }
 
@@ -444,7 +445,7 @@
   </div></a></div>
 
   <div class="preset-block">
-    <div class="silk-row"><span class="silk">Station presets</span></div>
+    <div class="silk-row"><span class="silk">Station presets &middot; tap to combine</span></div>
     <nav class="presets" id="presets" aria-label="Station presets"></nav>
   </div>
 
@@ -521,6 +522,7 @@
       <li><b>Tech</b>Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny.</li>
       <li><b>Philosophy</b>First Principles, Philosophize This, and friends.</li>
     </ul>
+    <p style="margin-top:14px">Categories combine. Tap Deep and Desi together and only shows that are both stay on the dial. Desi plus Comedy, Comedy plus Tech, try a mix. Tap a lit category again to remove it, All clears the mix. The knob tunes one station at a time.</p>
     <p style="margin-top:14px">Prakhar, Untriggered, Dostcast, You Should Know and FFPod come up more often. They are my favourites, so the dial leans their way.</p>
     <h3>The <span>controls</span></h3>
     <ul>
@@ -532,7 +534,7 @@
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
-      <div class="txt"><b>FM hiss</b>A very low static under the voices, louder while tuning, like a real radio finding its station.</div>
+      <div class="txt"><b>FM hiss</b>A very low static under the voices. It rises when the podcast changes, not when you hop topic inside one episode.</div>
       <button class="static-toggle mould" id="btnStatic" aria-pressed="true" aria-label="Toggle FM static hiss"><span class="led" aria-hidden="true"></span><span id="staticLbl">STATIC ON</span></button>
     </div>
     <h3>Good to <span>know</span></h3>
@@ -550,29 +552,29 @@
 (function(){
   "use strict";
   var SHOWS = {
-    lex:        {name:"Lex Fridman Podcast", sub:"AI, science & the big questions, at full length", url:"https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584"},
-    rogan:      {name:"Joe Rogan Experience", sub:"The original three-hour conversation", url:"https://podcasts.apple.com/us/podcast/the-joe-rogan-experience/id360084272"},
-    prakhar:    {name:"Prakhar Gupta · PGX", sub:"Raw & real desi long-form, spies to stand-ups", url:"https://podcasts.apple.com/us/podcast/the-prakhar-gupta-xperience/id1458523731"},
-    dostcast:   {name:"Dostcast", sub:"India, geopolitics & uncomfortable truths", url:"https://podcasts.apple.com/ca/podcast/dostcast/id1538251790"},
-    ranveer:    {name:"Ranveer · TRS", sub:"The Ranveer Show — curiosity, desi style", url:"https://podcasts.apple.com/au/podcast/the-ranveer-show-%E0%A4%B9-%E0%A4%A6/id1542452346"},
-    wtf:        {name:"WTF by Nikhil Kamath", sub:"Founders, money & how India actually works", url:"https://podcasts.apple.com/in/podcast/wtf-is-with-nikhil-kamath/id1677107935"},
-    theo:       {name:"Theo Von · This Past Weekend", sub:"Unhinged, heartfelt, impossible to predict", url:"https://podcasts.apple.com/us/podcast/this-past-weekend-w-theo-von/id1190981360"},
-    untriggered:{name:"Untriggered with AminJaz", sub:"Bollywood & beyond, fully unfiltered", url:"https://podcasts.apple.com/nz/podcast/untriggered-with-aminjaz/id1532031996"},
-    tiss:       {name:"The Internet Said So", sub:"Varun, Kautuk, Aadar & Neville being ridiculous", url:"https://podcasts.apple.com/in/podcast/the-internet-said-so/id1503042219"},
-    ysk:        {name:"You Should Know Podcast", sub:"Cam & Peyton, chaos with chapters", url:"https://podcasts.apple.com/ca/podcast/you-should-know-podcast/id1494064011"},
-    jayshetty:  {name:"Jay Shetty · On Purpose", sub:"Mind, relationships & inner work", url:"https://podcasts.apple.com/us/podcast/on-purpose-with-jay-shetty/id1450994021"},
-    chalchitra: {name:"Chalchitra Talks", sub:"Cinema, craft & the people behind the films", url:"https://podcasts.apple.com/in/podcast/chalchitra-talks/id1584565344"},
-    acquired:   {name:"Acquired", sub:"Ben Gilbert & David Rosenthal on how great companies were built", url:"https://podcasts.apple.com/us/podcast/acquired/id1050462261"},
-    vc20:       {name:"20VC", sub:"Harry Stebbings with founders & investors, no fluff", url:"https://podcasts.apple.com/us/podcast/the-twenty-minute-vc-20vc-venture-capital-startup/id958230465"},
-    allin:      {name:"All-In", sub:"Chamath, Jason, Sacks & Friedberg on tech, markets & politics", url:"https://podcasts.apple.com/us/podcast/all-in-with-chamath-jason-sacks-friedberg/id1502871393"},
-    bg2:        {name:"BG2 Pod", sub:"Brad Gerstner & Bill Gurley on AI, capex & markets", url:"https://podcasts.apple.com/us/podcast/bg2pod-with-brad-gerstner-and-bill-gurley/id1727278168"},
-    dwarkesh:   {name:"Dwarkesh Podcast", sub:"Dwarkesh Patel, deep conversations on AI & science", url:"https://podcasts.apple.com/us/podcast/dwarkesh-podcast/id1516093381"},
-    lenny:      {name:"Lenny's Podcast", sub:"Product, growth & career, from the best operators", url:"https://podcasts.apple.com/us/podcast/lennys-podcast-product-career-growth/id1627920305"},
-    ffppod:     {name:"From First Principles · FFPod", sub:"Krishna & Lester build the week's science from what is actually known", url:"https://podcasts.apple.com/us/podcast/from-first-principles/id1830375095"},
-    philosophize:{name:"Philosophize This!", sub:"Stephen West walks the history of philosophy, one thinker at a time", url:"https://podcasts.apple.com/us/podcast/philosophize-this/id659155419"},
-    pel:        {name:"The Partially Examined Life", sub:"Philosophy texts, argued properly by people who read them", url:"https://podcasts.apple.com/us/podcast/the-partially-examined-life-philosophy-podcast/id318345767"},
-    vbw:        {name:"Very Bad Wizards", sub:"Tamler Sommers & David Pizarro, philosophy with a pulse", url:"https://podcasts.apple.com/us/podcast/very-bad-wizards/id557975157"},
-    makingsense:{name:"Making Sense", sub:"Sam Harris on mind, ethics & the examined life", url:"https://podcasts.apple.com/us/podcast/making-sense-with-sam-harris/id733163012"}
+    lex:        {name:"Lex Fridman Podcast", sub:"AI, science & the big questions, at full length", url:"https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584", cats:"deep tech"},
+    rogan:      {name:"Joe Rogan Experience", sub:"The original three-hour conversation", url:"https://podcasts.apple.com/us/podcast/the-joe-rogan-experience/id360084272", cats:"deep comedy"},
+    prakhar:    {name:"Prakhar Gupta · PGX", sub:"Raw & real desi long-form, spies to stand-ups", url:"https://podcasts.apple.com/us/podcast/the-prakhar-gupta-xperience/id1458523731", cats:"deep desi"},
+    dostcast:   {name:"Dostcast", sub:"India, geopolitics & uncomfortable truths", url:"https://podcasts.apple.com/ca/podcast/dostcast/id1538251790", cats:"desi deep"},
+    ranveer:    {name:"Ranveer · TRS", sub:"The Ranveer Show — curiosity, desi style", url:"https://podcasts.apple.com/au/podcast/the-ranveer-show-%E0%A4%B9-%E0%A4%A6/id1542452346", cats:"desi mind deep"},
+    wtf:        {name:"WTF by Nikhil Kamath", sub:"Founders, money & how India actually works", url:"https://podcasts.apple.com/in/podcast/wtf-is-with-nikhil-kamath/id1677107935", cats:"desi tech"},
+    theo:       {name:"Theo Von · This Past Weekend", sub:"Unhinged, heartfelt, impossible to predict", url:"https://podcasts.apple.com/us/podcast/this-past-weekend-w-theo-von/id1190981360", cats:"comedy deep"},
+    untriggered:{name:"Untriggered with AminJaz", sub:"Bollywood & beyond, fully unfiltered", url:"https://podcasts.apple.com/nz/podcast/untriggered-with-aminjaz/id1532031996", cats:"comedy desi"},
+    tiss:       {name:"The Internet Said So", sub:"Varun, Kautuk, Aadar & Neville being ridiculous", url:"https://podcasts.apple.com/in/podcast/the-internet-said-so/id1503042219", cats:"comedy desi"},
+    ysk:        {name:"You Should Know Podcast", sub:"Cam & Peyton, chaos with chapters", url:"https://podcasts.apple.com/ca/podcast/you-should-know-podcast/id1494064011", cats:"comedy"},
+    jayshetty:  {name:"Jay Shetty · On Purpose", sub:"Mind, relationships & inner work", url:"https://podcasts.apple.com/us/podcast/on-purpose-with-jay-shetty/id1450994021", cats:"mind desi philosophy"},
+    chalchitra: {name:"Chalchitra Talks", sub:"Cinema, craft & the people behind the films", url:"https://podcasts.apple.com/in/podcast/chalchitra-talks/id1584565344", cats:"mind desi"},
+    acquired:   {name:"Acquired", sub:"Ben Gilbert & David Rosenthal on how great companies were built", url:"https://podcasts.apple.com/us/podcast/acquired/id1050462261", cats:"tech deep"},
+    vc20:       {name:"20VC", sub:"Harry Stebbings with founders & investors, no fluff", url:"https://podcasts.apple.com/us/podcast/the-twenty-minute-vc-20vc-venture-capital-startup/id958230465", cats:"tech"},
+    allin:      {name:"All-In", sub:"Chamath, Jason, Sacks & Friedberg on tech, markets & politics", url:"https://podcasts.apple.com/us/podcast/all-in-with-chamath-jason-sacks-friedberg/id1502871393", cats:"tech"},
+    bg2:        {name:"BG2 Pod", sub:"Brad Gerstner & Bill Gurley on AI, capex & markets", url:"https://podcasts.apple.com/us/podcast/bg2pod-with-brad-gerstner-and-bill-gurley/id1727278168", cats:"tech"},
+    dwarkesh:   {name:"Dwarkesh Podcast", sub:"Dwarkesh Patel, deep conversations on AI & science", url:"https://podcasts.apple.com/us/podcast/dwarkesh-podcast/id1516093381", cats:"tech deep desi philosophy"},
+    lenny:      {name:"Lenny's Podcast", sub:"Product, growth & career, from the best operators", url:"https://podcasts.apple.com/us/podcast/lennys-podcast-product-career-growth/id1627920305", cats:"tech mind"},
+    ffppod:     {name:"From First Principles · FFPod", sub:"Krishna & Lester build the week's science from what is actually known", url:"https://podcasts.apple.com/us/podcast/from-first-principles/id1830375095", cats:"philosophy tech deep comedy"},
+    philosophize:{name:"Philosophize This!", sub:"Stephen West walks the history of philosophy, one thinker at a time", url:"https://podcasts.apple.com/us/podcast/philosophize-this/id659155419", cats:"philosophy deep"},
+    pel:        {name:"The Partially Examined Life", sub:"Philosophy texts, argued properly by people who read them", url:"https://podcasts.apple.com/us/podcast/the-partially-examined-life-philosophy-podcast/id318345767", cats:"philosophy deep"},
+    vbw:        {name:"Very Bad Wizards", sub:"Tamler Sommers & David Pizarro, philosophy with a pulse", url:"https://podcasts.apple.com/us/podcast/very-bad-wizards/id557975157", cats:"philosophy comedy mind"},
+    makingsense:{name:"Making Sense", sub:"Sam Harris on mind, ethics & the examined life", url:"https://podcasts.apple.com/us/podcast/making-sense-with-sam-harris/id733163012", cats:"philosophy mind deep"}
   };
   var FAVOURITES = {prakhar:1, untriggered:1, dostcast:1, ysk:1, ffppod:1};
   function weightOf(k){ return FAVOURITES[k] ? 3 : 1; }
@@ -636,7 +638,33 @@
   }
   function currentStation(){ return STATIONS.filter(function(s){return s.id===state.station;})[0]; }
 
-  var state = { station:"all", current:null, started:false, playing:false, tuning:false,
+  /* ---------- category intersections ----------
+     Every show carries category tags (SHOWS[k].cats). Presets toggle:
+     no category lit means All, one lit means that category, several lit
+     means the intersection, only shows tagged with every lit category.
+     The dial and Guide tune-in set a single category, clearing any mix.
+     A toggle that would empty the pool is refused with a message, so the
+     radio never lands on dead air. Favourites keep 3x weight inside
+     whatever pool the intersection leaves. */
+  function stationById(id){ return STATIONS.filter(function(s){return s.id===id;})[0]; }
+  function poolFor(cats){
+    return Object.keys(SHOWS).filter(function(k){
+      var tags = (SHOWS[k].cats || "").split(" ");
+      return cats.every(function(c){ return tags.indexOf(c) > -1; });
+    });
+  }
+  function currentPool(){ return poolFor(state.cats); }
+  function selectionKey(){ return state.cats.length ? state.cats.join("+") : "all"; }
+  function selectionLabel(){
+    if (!state.cats.length) return "All Stations";
+    return state.cats.map(function(c){ return stationById(c).short; }).join(" + ");
+  }
+  function selectionFreq(){
+    if (!state.cats.length) return STATIONS[0].freq;
+    return state.cats.map(function(c){ return stationById(c).freq; }).join("+");
+  }
+
+  var state = { station:"all", cats:[], episodeChange:false, current:null, started:false, playing:false, tuning:false,
                 dead:false, attempt:0, autoScans:0, seekTarget:null, nextEp:null,
                 everPlayed:false, topicSeek:false,
                 lastChapterTitle:null, pendingStart:null, skin:"iron" };
@@ -711,7 +739,9 @@
   /* FM hiss: one looping generated noise buffer through one gain node.
      Barely-there ambient under speech, rising while switching or tuning,
      silent when paused. Default on, toggle in Info, remembered. Levels are
-     capped well below speech: ambient 0.006, switching 0.04, burst 0.055. */
+     capped well below speech: ambient 0.006, switching 0.04, burst 0.055.
+     The swell is for the podcast changing (scan, station or category
+     change, dial tuning), never for a TOPIC jump inside one episode. */
   var STATIC_AMBIENT = 0.006, STATIC_SWITCHING = 0.04, STATIC_CAP = 0.055;
   var staticEnabled = true;
   try { staticEnabled = localStorage.getItem("podcast-radio-static") !== "0"; } catch(e){}
@@ -720,7 +750,7 @@
     if (!staticEnabled || document.hidden) return 0;
     var n = Math.min(3, Math.abs(staticDialPoints));
     if (n > 0) return [STATIC_AMBIENT, 0.016, 0.03, 0.048][n];
-    if (state.tuning || state.topicSeek || state.seekTarget != null) return STATIC_SWITCHING;
+    if (state.tuning && state.episodeChange) return STATIC_SWITCHING;
     if (state.playing && !audio.paused) return STATIC_AMBIENT;
     return 0;
   }
@@ -974,29 +1004,57 @@
     b.className = "preset mould";
     b.setAttribute("aria-pressed", st.id===state.station ? "true" : "false");
     b.setAttribute("data-station", st.id);
-    b.setAttribute("aria-label", st.name + " " + st.freq + " MHz");
+    b.setAttribute("aria-label", st.id === "all"
+      ? "All Stations, clear category mix"
+      : st.name + " " + st.freq + " MHz. Tap to add or remove from the category mix");
     b.innerHTML = '<span class="led" aria-hidden="true"></span><span class="n">' + st.short + '</span>';
-    b.addEventListener("click", function(){ selectStation(st.id, true); });
+    b.addEventListener("click", function(){ toggleCategory(st.id); });
     presets.appendChild(b);
   });
-  function selectStation(id, retune){
-    state.station = id;
-    for (var i=0;i<STATIONS.length;i++) if (STATIONS[i].id===id) dialAnchor = i;
+  function applySelection(cats, retune, announce){
+    state.cats = cats.slice();
+    state.station = selectionKey();
+    var anchorId = cats.length ? cats[cats.length-1] : "all";
+    for (var i=0;i<STATIONS.length;i++) if (STATIONS[i].id===anchorId) dialAnchor = i;
     var dialEl = $("dial");
     if (dialEl) {
       dialEl.setAttribute("aria-valuenow", String(dialAnchor));
-      dialEl.setAttribute("aria-valuetext", STATIONS[dialAnchor].name);
+      dialEl.setAttribute("aria-valuetext", selectionLabel());
     }
     state.nextEp = null;
     document.querySelectorAll("[data-station]").forEach(function(b){
-      b.setAttribute("aria-pressed", b.getAttribute("data-station")===id ? "true" : "false");
+      var id = b.getAttribute("data-station");
+      var lit = id === "all" ? !state.cats.length : state.cats.indexOf(id) > -1;
+      b.setAttribute("aria-pressed", lit ? "true" : "false");
     });
-    var st = currentStation();
-    $("lcdStation").textContent = st.name.toUpperCase();
-    $("lcdFreq").textContent = st.freq;
-    $("needle").style.left = freqPct(st.freq);
+    var pool = currentPool();
+    $("lcdStation").textContent = (state.cats.length > 1
+      ? selectionLabel() + " · " + pool.length + (pool.length === 1 ? " show" : " shows")
+      : (state.cats.length ? stationById(state.cats[0]).name : "All Stations")).toUpperCase();
+    $("lcdFreq").textContent = selectionFreq();
+    $("needle").style.left = freqPct(stationById(anchorId).freq);
+    if (!state.started) $("lcdShow").textContent = pool.length + (pool.length === 1 ? " show" : " shows");
     setKnob(0);
+    if (announce) showToast(selectionLabel() + " · " + pool.length + (pool.length === 1 ? " show" : " shows"));
     if (retune && state.started) tuneIn(null);
+  }
+  /* Dial and Guide tune-in: one station, mix cleared. */
+  function selectStation(id, retune){
+    applySelection(id === "all" ? [] : [id], retune, false);
+  }
+  /* Presets toggle categories in and out of the intersection. */
+  function toggleCategory(id){
+    if (id === "all") { applySelection([], true, true); return; }
+    var next = state.cats.indexOf(id) > -1
+      ? state.cats.filter(function(c){ return c !== id; })
+      : state.cats.concat([id]);
+    if (next.length && !poolFor(next).length) {
+      var names = next.map(function(c){ return stationById(c).short; }).join(" + ");
+      showToast("No shows are " + names + " together. Remove one category.");
+      $("srLive").textContent = "No shows match " + names + ". Remove one category.";
+      return;
+    }
+    applySelection(next, true, true);
   }
 
   /* ---------- saved episodes: knob centre saves, Guide lists them ---------- */
@@ -1078,7 +1136,9 @@
       html += '<div class="show-row"><a class="thumb-link" href="' + s.url + '" target="_blank" rel="noopener" aria-label="Open ' + s.name + ' on Apple Podcasts"><img class="thumb" data-art="' + k + '" src="' + artSrc(k) + '" alt="' + s.name + ' artwork" loading="lazy" decoding="async" /></a>'
         + '<div class="info"><div class="name">' + s.name
         + (FAVOURITES[k] ? '<span class="fav-star" title="Favourite">★</span>' : '')
-        + '</div><div class="sub">' + s.sub + '</div></div>'
+        + '</div><div class="sub">' + s.sub + '<br><span class="cat-tags">'
+        + (s.cats || "").split(" ").map(function(c){ return stationById(c).short; }).join(" · ")
+        + '</span></div></div>'
         + '<button class="tune-btn mould" data-tune="' + k + '">▶ TUNE IN</button></div>';
     });
     div.innerHTML = html;
@@ -1137,7 +1197,7 @@
     return shows[shows.length-1];
   }
   function pickEpisode(showKey){
-    var shows = showKey ? [showKey] : currentStation().shows.filter(function(k){ return (EP[k]||[]).length; });
+    var shows = showKey ? [showKey] : currentPool().filter(function(k){ return (EP[k]||[]).length; });
     if (!shows.length) return null;
     var show = pickShowWeighted(shows);
     if (!showKey && state.current && show === state.current.show && shows.length > 1 && Math.random() < 0.75)
@@ -1221,7 +1281,7 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: ep.title,
         artist: SHOWS[ep.show].name,
-        album: "Podcast Radio · " + currentStation().name + " " + currentStation().freq + " MHz",
+        album: "Podcast Radio · " + selectionLabel() + " " + selectionFreq() + " MHz",
         artwork: artFailed[ep.show]
           ? [{src: plateOf(ep.show), sizes:"640x640", type:"image/svg+xml"}]
           : [
@@ -1301,6 +1361,7 @@
   }
 
   function tuneIn(showKey, auto){
+    state.episodeChange = true;
     var ep = null;
     if (!showKey && state.nextEp && state.nextEp.station === state.station) {
       ep = state.nextEp.ep; state.nextEp = null;
@@ -1455,6 +1516,7 @@
   /* ---------- transport ---------- */
   function newTopic(){
     if (!state.current || !state.started) return;
+    state.episodeChange = false; /* same podcast: no static swell */
     var start = pickStart(state.current, audio.currentTime || 0);
     var target = start.secs;
     if (target == null && start.frac != null && isFinite(audio.duration))
