@@ -12,24 +12,45 @@ publisher's own feed. Nothing is hosted or re-uploaded here.
 
 ## Categories combine
 
-Seven presets, 23 shows, 893 long form episodes baked into the page. Every
+Seven presets, 27 shows, 1,053 long form episodes baked into the page. Every
 show carries category tags, and presets toggle: no category lit is All, one
 lit is that category, several lit is the intersection, only shows tagged
-with every lit category. Deep plus Desi leaves Prakhar, Dostcast, Ranveer
-and Dwarkesh. Comedy plus Tech leaves only FFPod, which is fine, it plays.
-A toggle that would empty the pool is refused with a message, so the radio
-never lands on dead air. All clears the mix. The tuner knob and Guide
-tune-in set a single station, clearing any mix.
+with every lit category. A toggle that would empty the pool is refused with
+a message, so the radio never lands on dead air. All clears the mix. The
+tuner knob and Guide tune-in set a single station, clearing any mix.
+
+Tags are strict. A show earns one only if most episodes fit the plain
+definition:
+
+- Deep: long conversations about ideas, not just long chat.
+- Desi: Indian hosts, audience or culture at the centre.
+- Comedy: humour is the point, not a side effect.
+- Mind: mind, habits, relationships, inner work, craft.
+- Tech: technology, startups and building businesses.
+- Philosophy: ethics, meaning, mind and the classics. General science is
+  Deep and Tech, not Philosophy, so From First Principles sits there.
+
+Episodes wander even when shows do not, so there is a second layer: when
+categories are lit, episode and chapter titles are scored against plain
+keyword rules per category. A strongly mismatching title, black holes under
+Philosophy for example, is avoided when alternatives exist, and matching
+episodes weigh more. If nothing matches, the full pool plays. Desi is host
+and audience, so it never penalises an episode. No episode is tagged by
+hand and nothing is called at runtime.
 
 | Preset | Frequency | Shows tagged |
 | --- | --- | --- |
-| All Stations | 87.5 | All 23 shows |
-| Deep | 91.1 | 12: Lex, Rogan, Prakhar, Dostcast, Ranveer, Theo Von, Acquired, Dwarkesh, FFPod, Philosophize This!, Partially Examined Life, Making Sense |
-| Desi | 94.3 | 9: Prakhar, Dostcast, Ranveer, WTF, Untriggered, Internet Said So, Jay Shetty, Chalchitra, Dwarkesh |
-| Comedy | 98.7 | 7: Rogan, Theo Von, Untriggered, Internet Said So, You Should Know, FFPod, Very Bad Wizards |
-| Mind | 103.5 | 6: Ranveer, Jay Shetty, Chalchitra, Lenny, Very Bad Wizards, Making Sense |
-| Tech | 105.7 | 9: Lex, WTF, Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny, FFPod |
-| Philosophy | 107.5 | 7: Jay Shetty, Dwarkesh, FFPod, Philosophize This!, Partially Examined Life, Very Bad Wizards, Making Sense |
+| All Stations | 87.5 | All 27 shows |
+| Deep | 91.1 | 10: Lex, Prakhar, Dostcast, Ranveer, Acquired, Dwarkesh, FFPod, Philosophize This!, Partially Examined Life, Making Sense |
+| Desi | 94.3 | 9: Prakhar, Dostcast, Ranveer, WTF, Untriggered, Internet Said So, Chalchitra, Cyrus Says, Figuring Out |
+| Comedy | 98.7 | 8: Rogan, Theo Von, Untriggered, Internet Said So, You Should Know, Very Bad Wizards, My First Million, Cyrus Says |
+| Mind | 103.5 | 6: Jay Shetty, Chalchitra, Lenny, Making Sense, Figuring Out, Diary of a CEO |
+| Tech | 105.7 | 12: Lex, WTF, Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny, FFPod, My First Million, Figuring Out, Diary of a CEO |
+| Philosophy | 107.5 | 4: Philosophize This!, Partially Examined Life, Very Bad Wizards, Making Sense |
+
+Deep plus Philosophy leaves Philosophize This!, Partially Examined Life and
+Making Sense. Comedy plus Tech leaves My First Million. Desi plus Comedy
+plus Tech is honestly empty and the tap is refused.
 
 ## How it works
 
