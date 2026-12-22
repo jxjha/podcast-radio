@@ -4,7 +4,7 @@ Janmesh's dial. A single page podcast radio built from taste, not an algorithm.
 
 Live: https://podcast-radio.vercel.app
 
-Instead of recommending episodes to friends one by one, Janmesh curated the
+Janmesh's curation of podcasters and topics, for you all. He curated the
 shows he actually listens to into a radio. Press play. The radio picks the
 episode and drops you at a fresh topic. Every creator is credited in the app,
 the artwork links out to the show, and audio streams directly from each
