@@ -12,15 +12,17 @@ publisher's own feed. Nothing is hosted or re-uploaded here.
 
 ## Stations
 
-Five presets, 12 shows, 453 long form episodes baked into the page.
+Seven presets, 23 shows, 893 long form episodes baked into the page.
 
 | Preset | Frequency | Shows |
 | --- | --- | --- |
-| All Stations | 87.5 | All 12 shows |
+| All Stations | 87.5 | All 23 shows |
 | The Deep End | 91.1 | Lex Fridman Podcast, Joe Rogan Experience, Prakhar Gupta PGX |
 | Desi Longform | 94.3 | Dostcast, Ranveer TRS, WTF by Nikhil Kamath |
 | Comedy Chaos | 98.7 | Theo Von This Past Weekend, Untriggered with AminJaz, The Internet Said So, You Should Know Podcast |
 | Mind & Cinema | 103.5 | Jay Shetty On Purpose, Chalchitra Talks |
+| Tech & Startups | 105.7 | Acquired, 20VC, All-In, BG2 Pod, Dwarkesh Podcast, Lenny's Podcast |
+| Philosophy | 107.5 | From First Principles (FFPod), Philosophize This!, The Partially Examined Life, Very Bad Wizards, Making Sense |
 
 ## How it works
 
@@ -31,8 +33,9 @@ Five presets, 12 shows, 453 long form episodes baked into the page.
   episode. SCAN picks a random next episode.
 - Weighting. Selection is two stage: pick a show by weight, then an episode
   uniformly inside it, so a huge back catalogue does not swamp the dial.
-  Janmesh's four favourites (Prakhar Gupta PGX, Untriggered, Dostcast and
-  You Should Know Podcast) carry 3x weight.
+  Janmesh's favourites (Prakhar Gupta PGX, Untriggered, Dostcast, You Should
+  Know Podcast and From First Principles) carry 3x weight. The Tech and
+  Philosophy stations have no other favourites, by his choice.
 - The tuner knob drags or arrow keys between stations. Pressing its centre
   plays or pauses. The eye icon shuffles between seven tactile chassis
   finishes: Iron, Sage, Arctic, Desert, Steel, Walnut and Milspec.
