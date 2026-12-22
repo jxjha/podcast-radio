@@ -214,15 +214,21 @@
 
   /* ---------- STATION PRESET TILES ---------- */
   .preset-block{ flex:none; display:flex; flex-direction:column; gap:5px; }
-  .presets{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-  .preset{ min-height:clamp(52px,8.2cqh,66px); padding:8px 9px 7px; border-radius:9px;
-    display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; text-align:left; }
-  .preset .led{ width:7px; height:7px; border-radius:50%; margin-bottom:6px; flex:none;
+  /* two rows, 4 + 3, tiles share the width so nothing overflows a phone */
+  .presets{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:5px; }
+  .preset{ grid-column:span 3; min-width:0; min-height:clamp(44px,6cqh,52px);
+    padding:7px 10px; border-radius:9px;
+    display:flex; flex-direction:row; align-items:center; gap:8px; text-align:left; }
+  .preset:nth-child(n+5){ grid-column:span 4; }
+  @media (max-width:380px){ .preset{ padding:6px; gap:5px; } }
+  .preset .led{ width:7px; height:7px; border-radius:50%; flex:none;
     background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),transparent 50%),rgba(0,0,0,.65);
     box-shadow:inset 0 1px 2px rgba(0,0,0,.9); }
-  .preset .n{ font-weight:900; text-transform:uppercase; font-size:9.5px; letter-spacing:.05em; line-height:1.12; }
-  .preset .f{ font-family:"IBM Plex Mono",monospace; font-size:8.5px; font-weight:500;
-    opacity:.62; margin-top:3px; white-space:nowrap; }
+  .preset .txt{ display:flex; flex-direction:column; min-width:0; }
+  .preset .n{ font-weight:900; text-transform:uppercase; font-size:clamp(9.5px,2.9vw,11px); letter-spacing:.03em;
+    line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .preset .f{ font-family:"IBM Plex Mono",monospace; font-size:9px; font-weight:500;
+    opacity:.62; margin-top:2px; white-space:nowrap; }
   .preset[aria-pressed="true"]{ transform:translateY(3px);
     box-shadow:0 1px 0 rgba(0,0,0,.55), inset 0 3px 9px rgba(0,0,0,.55), inset 0 -3px 7px rgba(0,0,0,.3); }
   .preset[aria-pressed="true"] .led{
@@ -231,7 +237,7 @@
 
   /* ---------- ARTWORK + SPECTRUM ---------- */
   .mid{ flex:1 1 auto; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:16px; }
-  .art{ position:relative; height:min(100%, clamp(76px,19cqh,168px)); width:auto; aspect-ratio:1; max-width:56vw; flex:none;
+  .art{ position:relative; height:min(100%, clamp(68px,16.5cqh,150px)); width:auto; aspect-ratio:1; max-width:56vw; flex:none;
     border-radius:10px; overflow:hidden; border:1px solid rgba(0,0,0,.55); background:#000;
     box-shadow:0 5px 0 rgba(0,0,0,.4), 0 14px 28px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.1); }
   .mosaic{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr); }
@@ -249,7 +255,7 @@
   .art.playing .open-badge{ display:block; }
   .viz-col{ flex:1; min-width:0; max-width:170px; display:flex; flex-direction:column; gap:5px; }
   .viz-lbl{ font-size:9px; font-weight:800; letter-spacing:.24em; color:var(--muted); display:flex; justify-content:space-between; }
-  #viz{ width:100%; height:clamp(30px,6cqh,54px); display:block; }
+  #viz{ width:100%; height:clamp(26px,5cqh,46px); display:block; }
   @media (max-width:380px){ .viz-col{ display:none; } .art{ max-width:72vw; } }
 
   /* ---------- TUNER: knurled knob flanked by chunky keys ---------- */
@@ -418,7 +424,7 @@
   </div></div>
 
   <div class="preset-block">
-    <div class="silk-row"><span class="silk">Station presets</span><span class="silk">FM</span></div>
+    <div class="silk-row"><span class="silk">Station presets</span></div>
     <nav class="presets" id="presets" aria-label="Station presets"></nav>
   </div>
 
@@ -891,7 +897,7 @@
     b.setAttribute("aria-pressed", st.id===state.station ? "true" : "false");
     b.setAttribute("data-station", st.id);
     b.setAttribute("aria-label", st.name + " " + st.freq + " MHz");
-    b.innerHTML = '<span class="led" aria-hidden="true"></span><span class="n">' + st.short + '</span><span class="f">' + st.freq + ' FM</span>';
+    b.innerHTML = '<span class="led" aria-hidden="true"></span><span class="txt"><span class="n">' + st.short + '</span><span class="f">' + st.freq + '</span></span>';
     b.addEventListener("click", function(){ selectStation(st.id, true); });
     presets.appendChild(b);
   });
