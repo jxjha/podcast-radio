@@ -290,27 +290,60 @@
   .tx-msg{ font-size:12.5px; line-height:1.55; padding:2px 0; }
   .tx-msg .big{ font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:11px; color:var(--viz1); }
   .tx-msg .chap{ color:var(--lcd-ink); }
-  /* tactile flipper switch on the right, like an old radio toggle */
-  .tx-flip{ flex:none; width:48px; height:clamp(56px,12.5cqh,112px); border-radius:10px; padding:7px 0 6px;
-    display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; }
-  .tx-flip .lbl{ font-size:10px; font-weight:900; letter-spacing:.14em; }
-  .tx-slot{ width:18px; flex:1; min-height:22px; border-radius:9px; position:relative;
-    background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.5));
-    box-shadow:inset 0 3px 8px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.22); }
-  .tx-lever{ position:absolute; left:2px; right:2px; height:46%; top:52%; border-radius:7px;
-     background:linear-gradient(180deg,#f4ead2,#c9b489 55%,#9a7f52);
-    box-shadow:0 3px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -5px 8px rgba(90,60,20,.45);
-    transition:top .16s cubic-bezier(.3,1.4,.4,1); }
-  .tx-lever::after{ content:""; position:absolute; left:3px; right:3px; top:50%; height:2px; margin-top:-1px;
-    background:rgba(70,45,15,.55); box-shadow:0 4px 0 rgba(70,45,15,.35), 0 -4px 0 rgba(70,45,15,.35); }
-  .tx-flip[aria-pressed="true"] .tx-lever{ top:2%; }
-  .tx-flip .led{ width:7px; height:7px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),transparent 50%),rgba(0,0,0,.65);
-    box-shadow:inset 0 1px 2px rgba(0,0,0,.9); }
-  .tx-flip[aria-pressed="true"] .led{
-    background:radial-gradient(circle at 35% 30%,#ffe2c4,#ff6a26 58%,#c23c08);
-    box-shadow:0 0 8px rgba(255,106,38,.95), 0 0 18px rgba(255,106,38,.5); }
-
+  /* old bakelite bat flipper: moulded escutcheon, throw travel, pilot jewel */
+  .tx-flip{ flex:none; width:52px; height:clamp(56px,12.5cqh,112px); border-radius:10px; padding:6px 0 5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:3px;
+    color:#e8dcc2; background:linear-gradient(155deg,#4a3421,#24150d 58%,#160d08);
+    box-shadow:0 4px 0 rgba(0,0,0,.6), 0 8px 16px rgba(0,0,0,.35),
+      inset 0 1px 0 rgba(255,235,200,.35), inset 0 -10px 15px rgba(0,0,0,.65);
+    transition:opacity .18s ease, filter .18s ease, transform .05s ease, box-shadow .05s ease; }
+  .tx-flip .lbl{ font-size:9.5px; font-weight:900; letter-spacing:.16em; color:#e8dcc2;
+    text-shadow:0 1px 0 rgba(255,235,200,.35), 0 -1px 2px rgba(0,0,0,.85); }
+  .tx-plate{ width:30px; flex:1; min-height:28px; border-radius:7px; position:relative;
+    background:linear-gradient(160deg,#6b5636,#3b2a18 55%,#211407);
+    box-shadow:inset 0 1px 0 rgba(255,235,200,.45), inset 0 -2px 5px rgba(0,0,0,.75),
+      inset 0 0 0 1px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.14); }
+  .tx-plate::before,.tx-plate::after{ content:""; position:absolute; left:50%; width:5px; height:5px;
+    margin-left:-2.5px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#e8d9ae,#8a713f 58%,#4a3818);
+    box-shadow:inset 0 -1px 1px rgba(0,0,0,.7), 0 1px 1px rgba(0,0,0,.55); }
+  .tx-plate::before{ top:3px; } .tx-plate::after{ bottom:3px; }
+  .tx-slot{ position:absolute; left:50%; top:13%; bottom:13%; width:9px; margin-left:-4.5px;
+    border-radius:5px; background:linear-gradient(180deg,#090503,#1d1007);
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,235,200,.25); }
+  .tx-bat{ position:absolute; left:50%; top:50%; width:11px; height:58%; min-height:24px;
+    border-radius:6px 6px 8px 8px; transform-origin:50% 12%;
+    transform:translate(-50%,-18%) rotateX(24deg);
+    background:linear-gradient(90deg,#120a06,#4a2c18 34%,#7a4b28 52%,#2a170d 82%,#0d0704);
+    box-shadow:0 7px 8px rgba(0,0,0,.65), inset 1px 0 1px rgba(255,220,170,.35),
+      inset -2px 0 3px rgba(0,0,0,.65), inset 0 -7px 8px rgba(0,0,0,.55);
+    transition:transform .17s cubic-bezier(.25,1.55,.35,1), box-shadow .17s ease; }
+  .tx-bat::after{ content:""; position:absolute; left:50%; bottom:-3px; width:15px; height:15px;
+    margin-left:-7.5px; border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#8a5a33,#3a2111 58%,#140a05);
+    box-shadow:0 4px 6px rgba(0,0,0,.65), inset 0 1px 1px rgba(255,220,170,.45),
+      inset 0 -4px 6px rgba(0,0,0,.7); }
+  .tx-flip[aria-pressed="true"] .tx-bat{ transform:translate(-50%,-82%) rotateX(-24deg);
+    box-shadow:0 -6px 8px rgba(0,0,0,.55), inset 1px 0 1px rgba(255,220,170,.35),
+      inset -2px 0 3px rgba(0,0,0,.65), inset 0 7px 8px rgba(0,0,0,.45); }
+  .tx-flip[aria-pressed="true"] .tx-bat::after{ bottom:auto; top:-3px; }
+  .tx-pilot{ width:11px; height:11px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),transparent 48%),#2a1608;
+    box-shadow:inset 0 2px 3px rgba(0,0,0,.95), inset 0 -1px 0 rgba(255,220,170,.22),
+      0 0 0 2px rgba(0,0,0,.35); transition:background .18s ease, box-shadow .18s ease; }
+  .tx-flip.tx-available .tx-pilot{
+    background:radial-gradient(circle at 35% 28%,#fff3c4,#ffb02e 48%,#c25a08 82%);
+    box-shadow:0 0 9px rgba(255,176,46,.95), 0 0 20px rgba(255,140,20,.55),
+      inset 0 -2px 3px rgba(120,45,0,.65), 0 0 0 2px rgba(0,0,0,.35);
+    animation:txpilot 2.4s ease-in-out infinite; }
+  .tx-flip.tx-available[aria-pressed="true"] .tx-pilot{ animation:none;
+    box-shadow:0 0 12px rgba(255,190,70,1), 0 0 26px rgba(255,140,20,.75),
+      inset 0 -2px 3px rgba(120,45,0,.65), 0 0 0 2px rgba(0,0,0,.35); }
+  @keyframes txpilot{ 50%{ filter:brightness(1.22); } }
+  .tx-flip[disabled]{ opacity:.52; filter:saturate(.45); cursor:not-allowed; }
+  .tx-flip[disabled]:active{ transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .tx-bat{ transition:none; } .tx-flip.tx-available .tx-pilot{ animation:none; } }
   /* ---------- TUNER: knurled knob flanked by chunky keys ---------- */
   .tuner-block{ flex:none; display:flex; flex-direction:column; gap:4px; }
   .transport{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:clamp(10px,4vw,22px); }
@@ -545,11 +578,11 @@
         <div class="tx-scroll" id="txScroll"></div>
       </div>
     </div>
-    <button class="tx-flip mould" id="btnTx" aria-pressed="false"
-      aria-label="Transcript flipper. Off shows the spectrum waves. On shows the episode transcript where the publisher provides one.">
-      <span class="lbl etch-txt">CC</span>
-      <span class="tx-slot" aria-hidden="true"><span class="tx-lever"></span></span>
-      <span class="led" aria-hidden="true"></span>
+    <button class="tx-flip mould" id="btnTx" aria-pressed="false" disabled
+      aria-label="Transcript flipper unavailable. This episode has no publisher transcript, so the spectrum waves stay on.">
+      <span class="lbl">TEXT</span>
+      <span class="tx-plate" aria-hidden="true"><span class="tx-slot"></span><span class="tx-bat"></span></span>
+      <span class="tx-pilot" aria-hidden="true"></span>
     </button>
   </div>
 
@@ -621,7 +654,7 @@
       <li><b>Topic</b>Same episode, new topic.</li>
       <li><b>Wheel</b>Drag around it to seek backward or forward inside the episode. It spins with a flick. Press the centre to save the episode.</li>
       <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
-      <li><b>CC flipper</b>Flip it up and the waves become a typewriter transcript, synced to the voices, where the publisher provides one. That is Dwarkesh, Lenny, FFPod, Diary of a CEO and some Acquired so far. Everywhere else the screen says so honestly and types the current chapter. Tap a line to jump there. Flip down for waves.</li>
+      <li><b>Text flipper</b>The amber pilot light comes on only when the publisher provides a transcript. Flip the old bat switch up and the waves become a typewriter transcript, synced to the voices. That is Dwarkesh, Lenny, FFPod, Diary of a CEO and some Acquired so far. With no transcript the light stays off, the switch stays put and the waves keep playing. Tap a line to jump there. Flip down for waves.</li>
       <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
     </ul>
     <h3>The <span>static</span></h3>
@@ -2334,12 +2367,32 @@
         "The publisher provides one, but their server will not let this page read it. No fake words here.");
     });
   }
+  function txAvailable(){
+    return !!(state.current && state.current.tr);
+  }
+  function txUpdateFlipper(){
+    var b = $("btnTx"), available = txAvailable();
+    if (!b) return available;
+    b.classList.toggle("tx-available", available);
+    b.disabled = !available;
+    b.setAttribute("aria-label", available
+      ? "Transcript available. Flip up for the typewriter transcript, down for spectrum waves."
+      : "Transcript flipper unavailable. This episode has no publisher transcript, so the spectrum waves stay on.");
+    return available;
+  }
   function txEpisodeChanged(){
+    var available = txUpdateFlipper();
+    if (!available) {
+      txForEp = null; txCues = null;
+      if (txOn) setTx(false, false); /* back to waves, pilot light off */
+      return;
+    }
     if (!txOn) { txForEp = null; txCues = null; return; }
     txLoad(state.current);
   }
   function setTx(on, save){
-    txOn = !!on;
+    txOn = !!on && txAvailable();
+    txUpdateFlipper();
     document.body.classList.toggle("tx-on", txOn);
     $("btnTx").setAttribute("aria-pressed", txOn ? "true" : "false");
     if (save) { try { localStorage.setItem("podcast-radio-transcript", txOn ? "1" : "0"); } catch(e){} }
@@ -2365,6 +2418,7 @@
     txSync(true);
   });
   $("btnTx").addEventListener("click", function(){
+    if (!txAvailable()) return;
     ensureDialAudio();
     setTx(!txOn, true);
     showToast(txOn ? "Transcript on" : "Waves");
@@ -2416,6 +2470,7 @@
   try { savedSkin = localStorage.getItem("podcast-radio-skin"); } catch(e){}
   setSkin(savedSkin || "classic", false, false);
   selectStation("all", false);
+  txUpdateFlipper();
   try { if (localStorage.getItem("podcast-radio-transcript") === "1") setTx(true, false); } catch(e){}
 
   /* ---------- browser guidance: in-app escape + iOS home screen ----------

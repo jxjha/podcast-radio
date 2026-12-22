@@ -105,18 +105,20 @@ then Tech drops Desi and keeps Comedy plus Tech.
   switch toggle from a real touch gesture. Fast knob spins are throttled
   and inertia does not buzz on its own. Reduced-motion defaults it off,
   and INFO has a remembered on/off toggle.
-- CC flipper (experiment). A tactile flipper switch sits right of the
-  spectrum. Off is the default and shows the waves. Flip it up and the
-  waves become an analog typewriter transcript screen, synced to the
-  voices, current line typed as it is spoken, tap a line to jump there.
-  Transcript text is fetched lazily from the publisher URL in the feed
-  (podcast:transcript), never bundled and never invented. Coverage in the
-  current bundle is 165 of 1,053 episodes: Lenny 40/40, From First
-  Principles 40/40, Diary of a CEO 40/40, Dwarkesh 39/40 and Acquired
-  6/40. Every other show publishes no transcript in its feed, so the
-  screen says so and types the current chapter instead. Acquired's
-  transcript host also sends no CORS header, so those may show the
-  blocked message in the browser. The flipper choice is remembered.
+- Text flipper (experiment). An old bakelite bat switch sits right of the
+  spectrum, with an etched TEXT label and a warm amber pilot light. The
+  light comes on and the switch activates only when the current episode
+  has a publisher transcript. Off is the default and shows the waves.
+  Flip it up and the waves become an analog typewriter transcript screen,
+  synced to the voices, current line typed as it is spoken, tap a line to
+  jump there. If the next episode has no transcript, the radio returns to
+  waves, the light goes off and the switch is inert. Transcript text is
+  fetched lazily from the publisher URL in the feed (podcast:transcript),
+  never bundled and never invented. Coverage in the current bundle is 165
+  of 1,053 episodes: Lenny 40/40, From First Principles 40/40, Diary of a
+  CEO 40/40, Dwarkesh 39/40 and Acquired 6/40. Acquired's transcript host
+  also sends no CORS header, so those may show the blocked message in the
+  browser. The flipper choice is remembered where a transcript exists.
 
 ## Stack
 
