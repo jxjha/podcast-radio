@@ -63,10 +63,15 @@ Then visit http://localhost:8000.
 
 ## Deploy
 
-The Vercel project `podcast-radio` is linked to this GitHub repository
-(`jxjha/podcast-radio`). Pushing to `main` deploys to production at
-https://podcast-radio.vercel.app automatically. Framework preset: Other.
-Build command: none. Output directory: the repository root.
+Production is the Vercel project `podcast-radio` at
+https://podcast-radio.vercel.app. The project is not git linked, so pushing
+to `main` on GitHub (`jxjha/podcast-radio`) does not deploy by itself. After
+pushing, create a production deployment for the existing `podcast-radio`
+project from the `main` branch (Vercel dashboard, or the Vercel API
+create-deployment call with a GitHub git source), or link the repository in
+the project settings first if you want pushes to deploy automatically.
+Framework preset: Other. Build command: none. Output directory: the
+repository root.
 
 To refresh episodes or stations, the episode pool inside `index.html` needs a
 new bundle. There is no live feed fetching in the page, by design.
