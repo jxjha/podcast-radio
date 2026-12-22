@@ -84,7 +84,10 @@ plus Tech is honestly empty and the tap is refused.
 - Background playback uses the Media Session API for lock screen controls.
   On iPhone, open the site in Safari and use Share, then Add to Home Screen,
   for the best background behaviour.
-- The programme guide lists every show with credit and a link out. The INFO
+- The programme guide lists every show with credit. Guide rows show the
+  podcast and episode names, with compact replay and remove icon buttons;
+  tapping a thumbnail searches YouTube for that show or episode, and an
+  Apple Podcasts link sits in each row. The INFO
   button explains the radio in Janmesh's words: snippets from his favourite
   podcasters, the stations, the controls and the home screen tip.
 - FM static. A generated WebAudio hiss sits very low under the voices and

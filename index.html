@@ -156,7 +156,7 @@
   .side-btn .etch-icon{ width:23px; height:23px; margin-right:7px; }
   .play-btn .etch-icon{ width:20px; height:20px; vertical-align:0; }
   .icon-btn .etch-icon{ width:20px; height:20px; vertical-align:0; }
-  .tune-btn .etch-icon{ width:13px; height:13px; vertical-align:-2px; margin-right:5px; }
+  .icon-act .etch-icon{ filter:drop-shadow(0 1px 0 rgba(255,255,255,.28)) drop-shadow(0 -1px 1px rgba(0,0,0,.6)); }
   .knob-centre .etch-icon{ width:21px; height:21px; vertical-align:0;
     filter:drop-shadow(0 1px 0 rgba(255,235,210,.55)) drop-shadow(0 -1px 1px rgba(90,30,0,.65)); }
   .knob-centre.saved .etch-icon{ filter:drop-shadow(0 1px 0 rgba(235,255,225,.5)) drop-shadow(0 -1px 1px rgba(10,50,5,.7)); }
@@ -358,22 +358,37 @@
   .g-station{ margin-top:20px; }
   .g-station h3{ margin:0 0 2px; text-transform:uppercase; font-weight:900; font-size:14px; letter-spacing:.06em; }
   .g-station h3 .f{ color:#e85a1e; font-family:"IBM Plex Mono",monospace; font-size:12px; margin-right:8px; }
-  .show-row{ display:flex; align-items:center; gap:11px; padding:10px 0; border-top:1px solid var(--line); }
-  .show-row .thumb{ width:50px; height:50px; border-radius:9px; object-fit:cover; flex:none; border:1px solid rgba(0,0,0,.4); }
-  .show-row a.thumb-link{ flex:none; display:block; border-radius:9px; }
+  .show-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
+  .show-row .thumb{ width:52px; height:52px; border-radius:9px; object-fit:cover; display:block; border:1px solid rgba(0,0,0,.4); }
+  .show-row a.thumb-link{ flex:none; display:block; position:relative; border-radius:9px; }
+  .show-row a.thumb-link::after{ content:"\25B6"; position:absolute; right:3px; bottom:3px;
+    font-size:8px; line-height:1; padding:3px 4px 3px 5px; border-radius:4px;
+    background:rgba(0,0,0,.62); color:#fff; pointer-events:none; }
   .show-row a.thumb-link:active{ transform:translateY(2px); }
-  .show-row .info{ flex:1; min-width:0; }
-  .show-row .name{ font-weight:800; font-size:15px; line-height:1.25; }
-  .show-row .sub{ font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
+  .show-row .row-info{ flex:1 1 auto; min-width:0; color:var(--ink); }
+  .show-row .row-name{ font-weight:800; font-size:14.5px; line-height:1.25; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .show-row .row-ep{ font-size:13px; line-height:1.3; margin-top:1px; color:var(--ink); opacity:.92;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .show-row .row-sub{ font-size:12px; color:var(--muted); margin-top:2px; line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .show-row .row-meta{ font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .show-row .apple-link{ color:var(--muted); text-decoration:underline; text-underline-offset:2px; }
   .fav-star{ color:#e85a1e; margin-left:5px; }
-  .cat-tags{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.75; }
-  .tune-btn{ flex:none; min-height:42px; padding:8px 13px; border-radius:9px;
-    font-size:11.5px; font-weight:900; letter-spacing:.08em; }
+  .cat-tags{ font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.85; }
+  .row-actions{ flex:none; display:flex; flex-direction:row; gap:6px; align-items:center; }
+  .icon-act{ flex:none; width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+    border-radius:10px; display:grid; place-items:center; }
+  .icon-act .etch-icon{ width:20px; height:20px; margin:0; }
   .hist-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .hist-clear{ flex:none; min-height:34px; padding:6px 10px; border-radius:8px;
+  .hist-clear{ flex:none; min-height:40px; padding:6px 10px; border-radius:8px;
     font-size:10.5px; font-weight:900; letter-spacing:.08em; }
-  .hist-actions{ flex:none; display:flex; flex-direction:column; gap:6px; }
-  .hist-actions .tune-btn{ min-height:38px; }
+  @media (max-width:360px){
+    .show-row{ gap:8px; }
+    .show-row .thumb{ width:46px; height:46px; }
+    .row-actions{ gap:5px; }
+  }
 
   /* ---------- in-app browser escape banner (WhatsApp etc.) ---------- */
   .escape{ display:none; width:min(540px,100%); flex:none; align-items:center; gap:10px;
@@ -1304,14 +1319,16 @@
     var list = loadSaved();
     var html = '<h3><span class="f etch-txt">★</span>Saved episodes</h3>';
     if (!list.length) {
-      html += '<div class="show-row"><div class="info"><div class="sub">Nothing saved yet. Press the knob centre while an episode plays.</div></div></div>';
+      html += '<div class="show-row"><div class="row-info"><div class="row-sub">Nothing saved yet. Press the knob centre while an episode plays.</div></div></div>';
     } else {
       list.forEach(function(s, i){
-        html += '<div class="show-row"><a class="thumb-link" href="' + s.url + '" target="_blank" rel="noopener" aria-label="Open ' + esc(s.showName) + ' on Apple Podcasts"><img class="thumb" data-art="' + s.show + '" src="' + artSrc(s.show) + '" alt="' + esc(s.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
-          + '<div class="info"><div class="name">' + esc(s.title) + '</div>'
-          + '<div class="sub">' + esc(s.showName) + ' · saved at ' + fmt(s.at)
-          + (s.chapter ? ' · ' + esc(s.chapter) : '') + '</div></div>'
-          + '<button class="tune-btn mould" data-unsave="' + i + '" aria-label="Remove saved episode">REMOVE</button></div>';
+        html += '<div class="show-row"><a class="thumb-link" href="' + ytUrl(s.showName, s.title) + '" target="_blank" rel="noopener" aria-label="Search YouTube for ' + escAttr(s.showName + ' ' + s.title) + '" title="Open on YouTube"><img class="thumb" data-art="' + s.show + '" src="' + artSrc(s.show) + '" alt="' + escAttr(s.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
+          + '<div class="row-info"><div class="row-name" title="' + escAttr(s.showName) + '">' + esc(s.showName) + '</div>'
+          + '<div class="row-ep" title="' + escAttr(s.title) + '">' + esc(s.title) + '</div>'
+          + '<div class="row-meta">saved at ' + fmt(s.at)
+          + (s.chapter ? ' · ' + esc(s.chapter) : '')
+          + ' · <a class="apple-link" href="' + s.url + '" target="_blank" rel="noopener">Apple Podcasts</a></div></div>'
+          + '<div class="row-actions"><button class="icon-act mould" data-unsave="' + i + '" aria-label="Remove saved episode ' + escAttr(s.title) + '" title="Remove">' + ICON_BIN + '</button></div></div>';
       });
     }
     host.innerHTML = html;
@@ -1380,18 +1397,20 @@
       + (list.length ? '<button class="hist-clear mould" data-clear-history aria-label="Clear all listening history">CLEAR ALL</button>' : '')
       + '</div>';
     if (!list.length) {
-      html += '<div class="show-row"><div class="info"><div class="sub">Nothing here yet. Snippets you play land here, on this device only, so an accidental skip can be undone.</div></div></div>';
+      html += '<div class="show-row"><div class="row-info"><div class="row-sub">Nothing here yet. Snippets you play land here, on this device only, so an accidental skip can be undone.</div></div></div>';
     } else {
       list.forEach(function(h, i){
         var now = state.current && h.id === savedId(state.current);
-        html += '<div class="show-row"><a class="thumb-link" href="' + h.url + '" target="_blank" rel="noopener" aria-label="Open ' + esc(h.showName) + ' on Apple Podcasts"><img class="thumb" data-art="' + h.show + '" src="' + artSrc(h.show) + '" alt="' + esc(h.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
-          + '<div class="info"><div class="name">' + esc(h.title) + '</div>'
-          + '<div class="sub">' + esc(h.showName) + ' · at ' + fmt(h.at)
+        html += '<div class="show-row"><a class="thumb-link" href="' + ytUrl(h.showName, h.title) + '" target="_blank" rel="noopener" aria-label="Search YouTube for ' + escAttr(h.showName + ' ' + h.title) + '" title="Open on YouTube"><img class="thumb" data-art="' + h.show + '" src="' + artSrc(h.show) + '" alt="' + escAttr(h.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
+          + '<div class="row-info"><div class="row-name" title="' + escAttr(h.showName) + '">' + esc(h.showName) + '</div>'
+          + '<div class="row-ep" title="' + escAttr(h.title) + '">' + esc(h.title) + '</div>'
+          + '<div class="row-meta">at ' + fmt(h.at)
           + (h.chapter ? ' · ' + esc(h.chapter) : '')
-          + ' · ' + (now ? 'now playing' : ago(h.playedAt)) + '</div></div>'
-          + '<div class="hist-actions">'
-          + '<button class="tune-btn mould" data-replay="' + i + '" aria-label="Replay this episode from ' + fmt(h.at) + '"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>REPLAY</button>'
-          + '<button class="tune-btn mould" data-unhistory="' + i + '" aria-label="Remove from history">REMOVE</button>'
+          + ' · ' + (now ? 'now playing' : ago(h.playedAt))
+          + ' · <a class="apple-link" href="' + h.url + '" target="_blank" rel="noopener">Apple Podcasts</a></div></div>'
+          + '<div class="row-actions">'
+          + '<button class="icon-act mould" data-replay="' + i + '" aria-label="Replay ' + escAttr(h.title) + ' from ' + fmt(h.at) + '" title="Replay">' + ICON_REPLAY + '</button>'
+          + '<button class="icon-act mould" data-unhistory="' + i + '" aria-label="Remove ' + escAttr(h.title) + ' from history" title="Remove">' + ICON_BIN + '</button>'
           + '</div></div>';
       });
     }
@@ -1430,13 +1449,14 @@
     var html = '<h3><span class="f">' + st.freq + '</span>' + st.name + '</h3>';
     st.shows.forEach(function(k){
       var s = SHOWS[k];
-      html += '<div class="show-row"><a class="thumb-link" href="' + s.url + '" target="_blank" rel="noopener" aria-label="Open ' + s.name + ' on Apple Podcasts"><img class="thumb" data-art="' + k + '" src="' + artSrc(k) + '" alt="' + s.name + ' artwork" loading="lazy" decoding="async" /></a>'
-        + '<div class="info"><div class="name">' + s.name
+      html += '<div class="show-row"><a class="thumb-link" href="' + ytUrl(s.name, null) + '" target="_blank" rel="noopener" aria-label="Search YouTube for ' + escAttr(s.name) + '" title="Open on YouTube"><img class="thumb" data-art="' + k + '" src="' + artSrc(k) + '" alt="' + escAttr(s.name) + ' artwork" loading="lazy" decoding="async" /></a>'
+        + '<div class="row-info"><div class="row-name" title="' + escAttr(s.name) + '">' + esc(s.name)
         + (FAVOURITES[k] ? '<span class="fav-star etch-txt" title="Favourite">★</span>' : '')
-        + '</div><div class="sub">' + s.sub + '<br><span class="cat-tags">'
+        + '</div><div class="row-sub" title="' + escAttr(s.sub) + '">' + esc(s.sub) + '</div>'
+        + '<div class="row-meta"><span class="cat-tags">'
         + (s.cats || "").split(" ").map(function(c){ return stationById(c).short; }).join(" · ")
-        + '</span></div></div>'
-        + '<button class="tune-btn mould" data-tune="' + k + '"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>TUNE IN</button></div>';
+        + '</span> · <a class="apple-link" href="' + s.url + '" target="_blank" rel="noopener">Apple Podcasts</a></div></div>'
+        + '<div class="row-actions"><button class="icon-act mould" data-tune="' + k + '" aria-label="Tune in to ' + escAttr(s.name) + '" title="Tune in">' + ICON_PLAY + '</button></div></div>';
     });
     div.innerHTML = html;
     guideScroll.appendChild(div);
@@ -1600,6 +1620,14 @@
     return (h ? h+":"+(m<10?"0":"") : "") + m + ":" + (x<10?"0":"") + x;
   }
   function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function escAttr(t){ return esc(t).replace(/"/g,"&quot;"); }
+  function ytUrl(showName, title){
+    var q = title ? (showName + " " + title) : showName;
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  }
+  var ICON_REPLAY = '<svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9a8 8 0 1 1-.6 5"/><path d="M4 4v5h5" fill="none"/></svg>';
+  var ICON_BIN = '<svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M9.5 6V4.2A1.2 1.2 0 0 1 10.7 3h2.6a1.2 1.2 0 0 1 1.2 1.2V6M6.5 6.5l.8 12A2 2 0 0 0 9.3 20.4h5.4a2 2 0 0 0 2-1.9l.8-12M10 10.5v6M14 10.5v6"/></svg>';
+  var ICON_PLAY = '<svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 
   /* ---------- readout ---------- */
   function showReadout(ep, start){
