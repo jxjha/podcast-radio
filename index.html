@@ -296,10 +296,14 @@
   .knob-notch{ position:absolute; left:50%; top:3.5%; width:5px; height:11%; margin-left:-2.5px;
     border-radius:3px; background:#ff6a26; box-shadow:0 0 8px rgba(255,106,38,.85); }
   .knob-centre{ position:absolute; inset:30%; border-radius:50%; pointer-events:none;
-    display:grid; place-items:center; font-weight:900; font-size:14px; letter-spacing:.08em; color:#33150a;
+    display:grid; place-items:center; font-weight:900; font-size:12px; letter-spacing:.06em; color:#33150a;
     background:radial-gradient(circle at 35% 28%,#ffc08a,#ff6a26 52%,#d9480f 88%);
     box-shadow:0 4px 0 rgba(120,45,0,.7), 0 0 26px rgba(255,106,38,.45),
       inset 0 2px 3px rgba(255,255,255,.65), inset 0 -8px 13px rgba(150,50,0,.5); }
+  .knob-centre.saved{ color:#fff7e8; font-size:17px;
+    background:radial-gradient(circle at 35% 28%,#b7e4a8,#4c9a3f 55%,#2c6e24 90%);
+    box-shadow:0 4px 0 rgba(30,70,25,.7), 0 0 26px rgba(110,220,90,.5),
+      inset 0 2px 3px rgba(255,255,255,.6), inset 0 -8px 13px rgba(25,80,20,.5); }
   .dial:active .knob-centre{ transform:translateY(2px);
     box-shadow:0 2px 0 rgba(120,45,0,.7), 0 0 20px rgba(255,106,38,.4), inset 0 3px 8px rgba(150,50,0,.55); }
 
@@ -451,21 +455,21 @@
         <span class="silk">Random</span>
         <button class="side-btn mould" id="btnScan" aria-label="Scan: play a random next episode">&#9197; SCAN<small>NEXT EPISODE</small></button>
       </div>
-      <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Station tuner knob. Drag left or right, or use arrow keys, to tune between stations. Press the centre to play or pause."
+      <div class="dial" id="dial" tabindex="0" role="slider" aria-label="Station tuner knob. Drag left or right, or use arrow keys, to tune between stations. Press the centre to save this episode."
            aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="All Stations">
         <div class="scale" id="dialScale"></div>
         <div class="needle" id="needle"></div>
         <div class="knob-face" aria-hidden="true"></div>
         <div class="knob-ticks" aria-hidden="true"></div>
         <div class="rotor" id="knobRotor" aria-hidden="true"><span class="knob-notch"></span></div>
-        <div class="knob-centre" aria-hidden="true">OK</div>
+        <div class="knob-centre" id="knobCentre" aria-hidden="true">SAVE</div>
       </div>
       <div class="side-col">
         <span class="silk">New topic</span>
         <button class="side-btn mould" id="btnTopic" disabled aria-label="Topic: jump to a new topic in this episode">&#8618; TOPIC<small>SAME EPISODE</small></button>
       </div>
     </div>
-    <div class="silk">Knob centre: play / pause</div>
+    <div class="silk" id="knobHint">Knob centre: save episode</div>
   </div>
 
   <div class="play-tray">
@@ -837,7 +841,7 @@
   function endDialDrag(e){
     if (!dialDragging) return;
     dialDragging = false;
-    /* A plain tap: centre button plays/pauses; a rim tap steps one
+    /* A plain tap: centre button saves the episode; a rim tap steps one
        detent toward that side (static creeps in, then it settles). */
     if (e && Math.abs(e.clientX - dialDownX) < 6 && Math.abs(e.clientY - dialDownY) < 6
         && Date.now() - dialDownAt < 450) {
@@ -847,7 +851,7 @@
       if (dist < rect.width * 0.21) {
         clickSound(1, true);
         settleDial();
-        $("btnPlay").click();
+        toggleSave();
         return;
       }
       stepDial(e.clientX >= cx ? 1 : -1);
@@ -872,6 +876,7 @@
     armDialSettle(450);
   }, {passive:false});
   dialEl2.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ensureDialAudio(); toggleSave(); return; }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     ensureDialAudio();
@@ -921,8 +926,76 @@
     if (retune && state.started) tuneIn(null);
   }
 
+  /* ---------- saved episodes: knob centre saves, Guide lists them ---------- */
+  var SAVED_KEY = "podcast-radio-saved";
+  function loadSaved(){
+    try { var v = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function storeSaved(list){
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function savedId(ep){ return ep.show + "|" + ep.url; }
+  function isSaved(ep){ return !!ep && loadSaved().some(function(s){ return s.id === savedId(ep); }); }
+  function showToast(msg){
+    var t = $("toast"); if (!t) return;
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function updateSaveUi(){
+    var c = $("knobCentre"), saved = isSaved(state.current);
+    if (c) { c.classList.toggle("saved", saved); c.textContent = saved ? "★" : "SAVE"; }
+    var hint = $("knobHint");
+    if (hint) hint.textContent = saved ? "Saved · centre again to unsave" : "Knob centre: save episode";
+  }
+  function toggleSave(){
+    var ep = state.current;
+    if (!ep || !state.started) { showToast("Press play first, then save"); return; }
+    var list = loadSaved(), id = savedId(ep);
+    if (list.some(function(s){ return s.id === id; })) {
+      storeSaved(list.filter(function(s){ return s.id !== id; }));
+      showToast("Removed from saved");
+    } else {
+      list.unshift({ id:id, show:ep.show, showName:SHOWS[ep.show].name, title:ep.title,
+        at:Math.floor(audio.currentTime || 0), chapter:state.lastChapterTitle || null,
+        url:SHOWS[ep.show].url, savedAt:Date.now() });
+      storeSaved(list.slice(0, 100));
+      showToast("★ Saved · find it in Guide");
+    }
+    updateSaveUi(); renderSaved();
+  }
+  function renderSaved(){
+    var host = $("savedBlock"); if (!host) return;
+    var list = loadSaved();
+    var html = '<h3><span class="f">★</span>Saved episodes</h3>';
+    if (!list.length) {
+      html += '<div class="show-row"><div class="info"><div class="sub">Nothing saved yet. Press the knob centre while an episode plays.</div></div></div>';
+    } else {
+      list.forEach(function(s, i){
+        html += '<div class="show-row"><a class="thumb-link" href="' + s.url + '" target="_blank" rel="noopener" aria-label="Open ' + esc(s.showName) + ' on Apple Podcasts"><img class="thumb" data-art="' + s.show + '" src="' + artSrc(s.show) + '" alt="' + esc(s.showName) + ' artwork" loading="lazy" decoding="async" /></a>'
+          + '<div class="info"><div class="name">' + esc(s.title) + '</div>'
+          + '<div class="sub">' + esc(s.showName) + ' · saved at ' + fmt(s.at)
+          + (s.chapter ? ' · ' + esc(s.chapter) : '') + '</div></div>'
+          + '<button class="tune-btn mould" data-unsave="' + i + '" aria-label="Remove saved episode">REMOVE</button></div>';
+      });
+    }
+    host.innerHTML = html;
+    host.querySelectorAll("img[data-art]").forEach(function(img){ guardArt(img, img.getAttribute("data-art")); });
+    host.querySelectorAll("[data-unsave]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var l = loadSaved(); l.splice(parseInt(b.getAttribute("data-unsave"), 10), 1);
+        storeSaved(l); renderSaved(); updateSaveUi(); showToast("Removed from saved");
+      });
+    });
+  }
+
   /* ---------- guide overlay (own scroll, audio keeps playing) ---------- */
   var guide = $("guide"), guideScroll = $("guideScroll");
+  var savedBlock = document.createElement("div");
+  savedBlock.className = "g-station"; savedBlock.id = "savedBlock";
+  guideScroll.appendChild(savedBlock);
+  renderSaved();
   STATIONS.slice(1).forEach(function(st){
     var div = document.createElement("div");
     div.className = "g-station";
@@ -942,6 +1015,7 @@
     guardArt(img, img.getAttribute("data-art"));
   });
   function setGuide(open){
+    if (open) renderSaved();
     guide.classList.toggle("open", open);
     guide.setAttribute("aria-hidden", open ? "false" : "true");
   }
@@ -1028,6 +1102,7 @@
     $("srLive").textContent = "Now playing " + SHOWS[ep.show].name + ": " + ep.title
       + (start.chapter ? ". Topic: " + start.chapter : "");
     state.lastChapterTitle = start.chapter;
+    updateSaveUi();
   }
   function setAir(mode){
     state.tuning = (mode === "tuning");

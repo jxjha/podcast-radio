@@ -37,7 +37,9 @@ Seven presets, 23 shows, 893 long form episodes baked into the page.
   Know Podcast and From First Principles) carry 3x weight. The Tech and
   Philosophy stations have no other favourites, by his choice.
 - The tuner knob drags or arrow keys between stations. Pressing its centre
-  plays or pauses. The eye icon shuffles between seven tactile chassis
+  saves the current episode (show, title, timestamp) to a saved list in the
+  programme guide; pressing again unsaves. The big red button is play/pause.
+  The eye icon shuffles between seven tactile chassis
   finishes: Iron, Sage, Arctic, Desert, Steel, Walnut and Milspec.
 - Background playback uses the Media Session API for lock screen controls.
   On iPhone, open the site in Safari and use Share, then Add to Home Screen,
