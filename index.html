@@ -512,6 +512,14 @@
      iOS switch haptic, so this stays a real, tiny switch. */
   .haptic-switch{ position:fixed; left:-48px; top:0; width:1px; height:1px;
     opacity:.01; overflow:hidden; pointer-events:none; }
+  /* iOS direct-touch haptics: transparent native switches sit exactly
+     over the play bar and preset tiles, so the real finger toggles the
+     switch itself (programmatic clicks do not buzz on iPhone). The tap
+     is forwarded to the control underneath. Invisible, no layout change. */
+  .haptic-overlay{ position:fixed; z-index:40; margin:0; padding:0; border:0;
+    opacity:.01; -webkit-appearance:none; appearance:none; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .haptic-pressed{ transform:translateY(3px) !important; }
 
   /* ---------- INFO OVERLAY ---------- */
   .info{ position:fixed; inset:0; z-index:61; background:var(--cabinet); color:var(--ink);
@@ -680,7 +688,7 @@
       <button class="static-toggle mould" id="btnStatic" aria-pressed="true" aria-label="Toggle FM static hiss"><span class="led" aria-hidden="true"></span><span id="staticLbl">STATIC ON</span></button>
     </div>
     <div class="static-row">
-      <div class="txt"><b>Haptic trial</b>Just a few touches for now: knob detents, the station or end-stop thump, and the red play bar.</div>
+      <div class="txt"><b>Haptic trial</b>Just a few touches for now: knob detents, the station or end-stop thump, and the red play bar. On iPhone, test in Safari or from the home screen; Instagram and WhatsApp may block web haptics.</div>
       <button class="static-toggle mould" id="btnHaptic" aria-pressed="true" aria-label="Toggle haptic trial"><span class="led" aria-hidden="true"></span><span id="hapticLbl">HAPTIC ON</span></button>
     </div>
     <h3>Good to <span>know</span></h3>
@@ -989,10 +997,14 @@
   /* ---------- haptic trial: only a few things, easy to remove ----------
      Trial scope only: knob detent ticks, station snap / seek end-stop
      thump, and the red play bar. No other button buzzes yet. Android
-     uses navigator.vibrate. iOS Safari has no vibrate API, so a real
-     touch gesture toggles a hidden native switch input, which is the
-     known Safari haptic trick. Reduced-motion defaults it off unless
-     the listener explicitly turns it on in Info. */
+     uses navigator.vibrate. iOS has no vibrate API and programmatic
+     switch clicks do not buzz, so transparent native switch inputs sit
+     directly over the play bar and preset tiles: the real finger
+     toggles the switch, then the tap is forwarded to the control.
+     Wheel detents still try the programmatic pulse, which iOS may
+     ignore. Instagram/WhatsApp webviews may block the trick entirely;
+     Safari, ideally added to the home screen, is the best test.
+     Reduced-motion defaults it off unless turned on in Info. */
   var hapticReducedMotion = !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var hapticStored = null;
@@ -1011,8 +1023,9 @@
     try { label.click(); } catch(e){}
     if (times > 1) setTimeout(function(){ try { label.click(); } catch(e){} }, 75);
   }
+  var hapticForwarding = false;
   function haptic(kind){
-    if (!hapticEnabled) return;
+    if (!hapticEnabled || hapticForwarding) return;
     var now = Date.now();
     var minGap = kind === "detent" ? 90 : kind === "play" ? 180 : 320;
     if (hapticLastAt[kind] && now - hapticLastAt[kind] < minGap) return;
@@ -1037,9 +1050,65 @@
     hapticEnabled = !hapticEnabled;
     try { localStorage.setItem("podcast-radio-haptic", hapticEnabled ? "1" : "0"); } catch(e){}
     updateHapticUi();
+    if (typeof syncHapticOverlays === "function") syncHapticOverlays();
     showToast(hapticEnabled ? "Haptic trial on" : "Haptic trial off");
   });
   updateHapticUi();
+
+  /* --- iOS direct-touch switch overlays over play bar + presets --- */
+  var hapticIsIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var hapticOverlays = [];
+  function hapticOverlayTargets(){
+    var list = [];
+    var play = $("btnPlay"); if (play) list.push(play);
+    document.querySelectorAll("#presets [data-station]").forEach(function(b){ list.push(b); });
+    return list;
+  }
+  function syncHapticOverlays(){
+    if (!hapticIsIOS || navigator.vibrate) return;
+    var targets = hapticOverlayTargets();
+    targets.forEach(function(target){
+      var found = null;
+      hapticOverlays.forEach(function(o){ if (o.target === target) found = o; });
+      if (!found) {
+        var input = document.createElement("input");
+        input.type = "checkbox";
+        input.setAttribute("switch", "");
+        input.className = "haptic-overlay";
+        input.tabIndex = -1;
+        input.setAttribute("aria-hidden", "true");
+        input.addEventListener("click", function(){
+          if (!hapticEnabled) return;
+          target.classList.add("haptic-pressed");
+          setTimeout(function(){ target.classList.remove("haptic-pressed"); }, 130);
+          hapticForwarding = true;
+          try {
+            target.dispatchEvent(new PointerEvent("pointerdown",
+              {bubbles:true, pointerType:"touch", isPrimary:true}));
+            target.click();
+          } catch(e){ try { target.click(); } catch(e2){} }
+          hapticForwarding = false;
+        });
+        document.body.appendChild(input);
+        found = {target: target, input: input};
+        hapticOverlays.push(found);
+      }
+      var r = target.getBoundingClientRect();
+      var st = found.input.style;
+      st.left = r.left + "px"; st.top = r.top + "px";
+      st.width = r.width + "px"; st.height = r.height + "px";
+      st.display = (hapticEnabled && r.width > 0) ? "block" : "none";
+    });
+  }
+  if (hapticIsIOS && !navigator.vibrate) {
+    window.addEventListener("resize", syncHapticOverlays);
+    window.addEventListener("orientationchange", function(){
+      setTimeout(syncHapticOverlays, 250); });
+    setTimeout(syncHapticOverlays, 60);
+    setTimeout(syncHapticOverlays, 600);
+    setInterval(syncHapticOverlays, 2000);
+  }
   $("btnPlay").addEventListener("pointerdown", function(e){
     if (e.pointerType === "touch" || e.pointerType === "pen") haptic("play");
   });

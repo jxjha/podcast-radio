@@ -101,8 +101,13 @@ then Tech drops Desi and keeps Comedy plus Tech.
 - Haptic trial. Only a few touches for now: a light tick at each knob
   detent while seeking, a firmer thump when a station selection snaps in
   or the seek wheel hits an end-stop, and a soft press on the red play
-  bar. Android uses the Vibration API; iOS Safari uses a hidden native
-  switch toggle from a real touch gesture. Fast knob spins are throttled
+  bar. Android uses the Vibration API. iOS has no vibrate API and
+  programmatic switch clicks do not buzz, so transparent native switch
+  inputs sit directly over the play bar and preset tiles and the real
+  finger toggles them, with the tap forwarded to the control. Wheel
+  detents use a programmatic pulse iOS may ignore. Test on iPhone in
+  Safari or as a home-screen app; Instagram/WhatsApp webviews may block
+  it. Fast knob spins are throttled
   and inertia does not buzz on its own. Reduced-motion defaults it off,
   and INFO has a remembered on/off toggle.
 - Text flipper (experiment). A thin brass toggle on a walnut plate sits right of
