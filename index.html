@@ -447,6 +447,9 @@
   .info-scroll ul{ margin:0; padding:0; list-style:none; }
   .info-scroll li{ font-size:14.5px; line-height:1.5; padding:8px 0; border-top:1px solid var(--line); }
   .info-scroll li b{ text-transform:uppercase; font-size:12px; letter-spacing:.08em; margin-right:8px; }
+  .info-stations li{ display:flex; align-items:center; gap:14px; }
+  .info-preset{ flex:none; width:132px; grid-column:auto !important; }
+  .info-stations .d{ flex:1; }
   .static-row{ display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
   .static-row .txt{ flex:1; min-width:0; font-size:14.5px; line-height:1.45; }
   .static-row .txt b{ display:block; text-transform:uppercase; font-size:12px; letter-spacing:.08em; margin-bottom:2px; }
@@ -562,42 +565,39 @@
     </button>
   </div>
   <div class="info-scroll">
-    <p class="lead">Snippets from my favourite podcasters, on a radio.</p>
-    <p>My curation of podcasters and topics, for you all. My taste, on a dial. Press play and you land mid-topic in a random episode, like switching on a station that is already talking.</p>
+    <p class="lead">My favourite podcasters, on a radio. Press play, land mid-topic.</p>
     <h3>The <span>stations</span></h3>
-    <ul>
-      <li><b>All</b>Everything on the dial, shuffled.</li>
-      <li><b>Deep</b>Long conversations about ideas. Lex, Prakhar, Dostcast, Dwarkesh.</li>
-      <li><b>Desi</b>Dostcast, Ranveer, Nikhil Kamath and Raj Shamani on how India actually works.</li>
-      <li><b>Comedy</b>Theo Von, Untriggered, The Internet Said So, You Should Know, Cyrus Says.</li>
-      <li><b>Mind</b>Jay Shetty for the inner work, Chalchitra for cinema, Steven Bartlett for the long diary entries.</li>
-      <li><b>Tech</b>Acquired, 20VC, All-In, BG2, Dwarkesh, Lenny, My First Million.</li>
-      <li><b>Philosophy</b>Ethics, meaning, mind, the classics. Philosophize This, Partially Examined Life, Very Bad Wizards, Making Sense. Science lives in Deep and Tech, not here.</li>
+    <ul class="info-stations">
+      <li><button class="preset mould info-preset" data-station="all" aria-pressed="false" aria-label="ALL station"><span class="led" aria-hidden="true"></span><span class="n">ALL</span></button><span class="d">Everything, shuffled.</span></li>
+      <li><button class="preset mould info-preset" data-station="deep" aria-pressed="false" aria-label="DEEP station"><span class="led" aria-hidden="true"></span><span class="n">DEEP</span></button><span class="d">Long ideas. Lex, Prakhar, Dostcast.</span></li>
+      <li><button class="preset mould info-preset" data-station="desi" aria-pressed="false" aria-label="DESI station"><span class="led" aria-hidden="true"></span><span class="n">DESI</span></button><span class="d">How India works.</span></li>
+      <li><button class="preset mould info-preset" data-station="comedy" aria-pressed="false" aria-label="COMEDY station"><span class="led" aria-hidden="true"></span><span class="n">COMEDY</span></button><span class="d">Theo, Untriggered, Cyrus.</span></li>
+      <li><button class="preset mould info-preset" data-station="mind" aria-pressed="false" aria-label="MIND station"><span class="led" aria-hidden="true"></span><span class="n">MIND</span></button><span class="d">Inner work, cinema, diaries.</span></li>
+      <li><button class="preset mould info-preset" data-station="tech" aria-pressed="false" aria-label="TECH station"><span class="led" aria-hidden="true"></span><span class="n">TECH</span></button><span class="d">Startups, money, AI.</span></li>
+      <li><button class="preset mould info-preset" data-station="philosophy" aria-pressed="false" aria-label="PHILOSOPHY station"><span class="led" aria-hidden="true"></span><span class="n">PHILOSOPHY</span></button><span class="d">Ethics, meaning, classics.</span></li>
     </ul>
-    <p style="margin-top:14px">Categories combine. Tap Deep and Desi together and only shows that are both stay on the dial. If a new tap has no match with the mix, the newest choice wins and older categories drop until shows remain. Tags are strict: a show earns one only if most episodes fit. Episode titles are checked too, so a science episode does not sneak into Philosophy. Tap a lit category again to remove it, All clears the mix.</p>
-    <p style="margin-top:14px">Prakhar, Untriggered, Dostcast, You Should Know and FFPod come up more often. They are my favourites, so the dial leans their way.</p>
+    <p style="margin-top:14px">Tap to mix. Tap again to remove. Favourites play more often.</p>
     <h3>The <span>controls</span></h3>
     <ul>
-      <li><b>Scan</b>Next random episode.</li>
-      <li><b>Topic</b>Same episode, new topic.</li>
-      <li><b>Wheel</b>Drag around it to seek backward or forward inside the episode. It spins with a flick. Press the centre to save the episode.</li>
-      <li><b>Eye</b>Changes the radio chassis. Pure vanity.</li>
-      <li><b>Guide</b>Every show, credited, with links out. Your saved episodes and listening history live there too, so an accidental skip is never lost.</li>
-      <li><b>Share</b>The etched share button beside play sends this exact snippet, episode and timestamp, as a link. Whoever opens it lands on the same moment and presses play. Saved and history rows in the Guide share too. No account, no tracking, the moment lives in the link itself.</li>
+      <li><b>Scan</b>Next episode.</li>
+      <li><b>Topic</b>New topic, same episode.</li>
+      <li><b>Wheel</b>Seek. Centre saves.</li>
+      <li><b>Eye</b>New chassis.</li>
+      <li><b>Guide</b>Shows, saved, history.</li>
+      <li><b>Share</b>Send this exact moment.</li>
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
-      <div class="txt"><b>FM hiss</b>A very low static under the voices. It rises when the podcast changes, not when you hop topic or seek with the wheel inside one episode.</div>
+      <div class="txt"><b>FM hiss</b>Low static, rises on change.</div>
       <button class="static-toggle mould" id="btnStatic" aria-pressed="true" aria-label="Toggle FM static hiss"><span class="led" aria-hidden="true"></span><span id="staticLbl">STATIC ON</span></button>
     </div>
     <div class="static-row">
-      <div class="txt"><b>Haptic trial</b>Just a few touches for now: knob detents, the station or end-stop thump, and the red play bar. On iPhone, test in Safari or from the home screen; Instagram and WhatsApp may block web haptics.</div>
+      <div class="txt"><b>Haptic trial</b>Knob, thump, play bar.</div>
       <button class="static-toggle mould" id="btnHaptic" aria-pressed="true" aria-label="Toggle haptic trial"><span class="led" aria-hidden="true"></span><span id="hapticLbl">HAPTIC ON</span></button>
     </div>
     <h3>Good to <span>know</span></h3>
-    <p>Every show belongs to its creators. Audio streams from their publishers, so listening counts for them. Tap the screen to open the show.</p>
-    <p>On iPhone, open this in Safari, tap Share, then Add to Home Screen. It behaves like an app and keeps playing in the background.</p>
-    <p>Saved episodes and listening history stay on your own phone. Nobody else sees your list, and you can clear history any time in the Guide.</p>
+    <p>Audio streams from creators. Listening counts for them.</p>
+    <p>iPhone: Safari, Share, Add to Home Screen. Keeps playing.</p>
   </div>
 </section>
 
@@ -1745,6 +1745,7 @@
   }
   $("btnInfo").addEventListener("click", function(){ setInfo(true); });
   $("btnInfoClose").addEventListener("click", function(){ setInfo(false); });
+  document.querySelectorAll(".info-preset").forEach(function(b){ b.addEventListener("click", function(){ toggleCategory(b.getAttribute("data-station")); setInfo(false); }); });
   function updateStaticUi(){
     var b = $("btnStatic"); if (!b) return;
     b.setAttribute("aria-pressed", staticEnabled ? "true" : "false");
