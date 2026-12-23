@@ -449,6 +449,15 @@
   .info-scroll li b{ text-transform:uppercase; font-size:12px; letter-spacing:.08em; margin-right:8px; }
   .info-stations li{ display:flex; align-items:center; gap:14px; }
   .info-preset{ flex:none; width:132px; grid-column:auto !important; }
+  .info-demo{ pointer-events:none !important; user-select:none; -webkit-user-select:none; cursor:default !important; }
+  .info-demo:active{ transform:none !important; }
+  .info-controls li{ display:flex; align-items:center; gap:14px; }
+  .info-controls .d{ flex:1; }
+  .info-demo-play{ flex:none; width:132px; height:50px; min-height:50px; }
+  .info-demo-side{ flex:none; width:132px; height:52px; }
+  .info-demo-icon{ flex:none; width:132px; }
+  .info-demo-wheel{ flex:none; width:76px; height:76px; margin:0 28px; }
+  .info-demo-share{ flex:none; width:58px; margin:0 37px; height:50px; min-height:50px; }
   .info-stations .d{ flex:1; }
   .static-row{ display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
   .static-row .txt{ flex:1; min-width:0; font-size:14.5px; line-height:1.45; }
@@ -568,23 +577,24 @@
     <p class="lead">My favourite podcasters, on a radio. Press play, land mid-topic.</p>
     <h3>The <span>stations</span></h3>
     <ul class="info-stations">
-      <li><button class="preset mould info-preset" data-station="all" aria-pressed="false" aria-label="ALL station"><span class="led" aria-hidden="true"></span><span class="n">ALL</span></button><span class="d">Everything, shuffled.</span></li>
-      <li><button class="preset mould info-preset" data-station="deep" aria-pressed="false" aria-label="DEEP station"><span class="led" aria-hidden="true"></span><span class="n">DEEP</span></button><span class="d">Long ideas. Lex, Prakhar, Dostcast.</span></li>
-      <li><button class="preset mould info-preset" data-station="desi" aria-pressed="false" aria-label="DESI station"><span class="led" aria-hidden="true"></span><span class="n">DESI</span></button><span class="d">How India works.</span></li>
-      <li><button class="preset mould info-preset" data-station="comedy" aria-pressed="false" aria-label="COMEDY station"><span class="led" aria-hidden="true"></span><span class="n">COMEDY</span></button><span class="d">Theo, Untriggered, Cyrus.</span></li>
-      <li><button class="preset mould info-preset" data-station="mind" aria-pressed="false" aria-label="MIND station"><span class="led" aria-hidden="true"></span><span class="n">MIND</span></button><span class="d">Inner work, cinema, diaries.</span></li>
-      <li><button class="preset mould info-preset" data-station="tech" aria-pressed="false" aria-label="TECH station"><span class="led" aria-hidden="true"></span><span class="n">TECH</span></button><span class="d">Startups, money, AI.</span></li>
-      <li><button class="preset mould info-preset" data-station="philosophy" aria-pressed="false" aria-label="PHILOSOPHY station"><span class="led" aria-hidden="true"></span><span class="n">PHILOSOPHY</span></button><span class="d">Ethics, meaning, classics.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">ALL</span></div><span class="d">Everything, shuffled.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">DEEP</span></div><span class="d">Long ideas. Lex, Prakhar, Dostcast.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">DESI</span></div><span class="d">How India works.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">COMEDY</span></div><span class="d">Theo, Untriggered, Cyrus.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">MIND</span></div><span class="d">Inner work, cinema, diaries.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">TECH</span></div><span class="d">Startups, money, AI.</span></li>
+      <li><div class="preset mould info-preset info-demo" aria-hidden="true"><span class="led" aria-hidden="true"></span><span class="n">PHILOSOPHY</span></div><span class="d">Ethics, meaning, classics.</span></li>
     </ul>
     <p style="margin-top:14px">Tap to mix. Tap again to remove. Favourites play more often.</p>
     <h3>The <span>controls</span></h3>
-    <ul>
-      <li><b>Scan</b>Next episode.</li>
-      <li><b>Topic</b>New topic, same episode.</li>
-      <li><b>Wheel</b>Seek. Centre saves.</li>
-      <li><b>Eye</b>New chassis.</li>
-      <li><b>Guide</b>Shows, saved, history.</li>
-      <li><b>Share</b>Send this exact moment.</li>
+    <ul class="info-controls">
+      <li><div class="play-btn info-demo info-demo-play" aria-hidden="true"><span class="pwr-led"></span><span class="icon"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></div><span class="d">Play / pause.</span></li>
+      <li><div class="side-btn mould info-demo info-demo-side" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5.5v13l8.5-6.5z"/><path d="M12.5 5.5v13L21 12z" opacity=".55"/></svg><span class="etch-txt">SCAN</span></div><span class="d">Next episode.</span></li>
+      <li><div class="side-btn mould info-demo info-demo-side" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c5 0 5-9 10-9h5"/><path d="M15.5 4.5 19.5 8l-4 3.5"/><circle cx="4" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg><span class="etch-txt">TOPIC</span></div><span class="d">New topic, same episode.</span></li>
+      <li><div class="dial info-demo info-demo-wheel" aria-hidden="true"><div class="knob-face"></div><div class="knob-ticks"></div><div class="rotor"><span class="knob-notch"></span></div><div class="knob-centre">SAVE</div></div><span class="d">Seek. Centre saves.</span></li>
+      <li><div class="icon-btn mould info-demo info-demo-icon" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></div><span class="d">New chassis.</span></li>
+      <li><div class="icon-btn mould info-demo info-demo-icon" aria-hidden="true">GUIDE</div><span class="d">Shows, saved, history.</span></li>
+      <li><div class="share-btn mould info-demo info-demo-share" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></div><span class="d">Send this exact moment.</span></li>
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
@@ -1745,7 +1755,6 @@
   }
   $("btnInfo").addEventListener("click", function(){ setInfo(true); });
   $("btnInfoClose").addEventListener("click", function(){ setInfo(false); });
-  document.querySelectorAll(".info-preset").forEach(function(b){ b.addEventListener("click", function(){ toggleCategory(b.getAttribute("data-station")); setInfo(false); }); });
   function updateStaticUi(){
     var b = $("btnStatic"); if (!b) return;
     b.setAttribute("aria-pressed", staticEnabled ? "true" : "false");
