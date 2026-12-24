@@ -473,28 +473,41 @@
     box-shadow:0 0 8px rgba(255,106,38,.95); }
 
   /* ---------- DESK / LANDSCAPE ---------- */
-  .desk-rail{ display:none; }
+  .desk-rail,.desk-actions,.desk-clock{ display:none; }
   body.desk .radio{
     width:min(1180px,100%); height:min(760px, calc(100dvh - var(--pad-top) - var(--pad-bottom)));
     display:grid; gap:clamp(6px,1.4cqh,12px) clamp(10px,1.6cqw,18px);
     grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr) 78px;
-    grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+    grid-template-rows:auto auto auto auto auto auto auto;
   }
   body.desk .seam{ display:none; }
-  body.desk .top{ grid-column:1/3; grid-row:1; }
+  /* top strip: one baseline, buttons same height, flush right edge */
+  body.desk .top{ grid-column:1/3; grid-row:1; padding:0; gap:8px; align-items:center; }
+  body.desk .top .icon-btn{ height:44px; min-height:44px; min-width:52px; }
+  body.desk .onair{ margin-left:auto; }
   body.desk .bezel{ grid-column:1; grid-row:2; }
   body.desk .preset-block{ grid-column:1; grid-row:3; }
-  body.desk .mid{ grid-column:1; grid-row:4; align-items:center; }
-  body.desk #viz{ height:clamp(70px,22cqh,170px); }
-  body.desk .tuner-block{ grid-column:2; grid-row:2/5; align-self:center; }
-  body.desk .transport{ grid-template-columns:1fr 1fr; gap:10px; justify-items:stretch; }
-  body.desk .dial{ grid-column:1/3; grid-row:1; justify-self:center; width:clamp(150px,34cqh,230px); }
-  body.desk .side-col:first-child{ grid-column:1; grid-row:2; }
-  body.desk .side-col:last-child{ grid-column:2; grid-row:2; }
-  body.desk .side-btn{ height:clamp(54px,11cqh,72px); }
-  body.desk .play-tray{ grid-column:1/3; grid-row:5; }
-  body.desk .grille{ grid-column:1/3; grid-row:6; }
-  body.desk .desk-rail{ display:flex; grid-column:3; grid-row:1/7; flex-direction:column;
+  /* SCAN / TOPIC moved left, filling space under presets */
+  body.desk .desk-actions{ display:grid; grid-column:1; grid-row:4; grid-template-columns:1fr 1fr; gap:10px; }
+  body.desk .desk-actions .side-btn{ height:clamp(54px,10cqh,68px); }
+  body.desk .mid{ grid-column:1/3; grid-row:5; align-items:center; }
+  body.desk #viz{ height:clamp(28px,6cqh,48px); }
+  body.desk .tuner-block{ grid-column:2; grid-row:2/4; align-self:center; }
+  body.desk .transport{ grid-template-columns:1fr; gap:0; justify-items:center; }
+  body.desk .dial{ width:clamp(170px,36cqh,240px); }
+  body.desk .side-col{ display:none; }
+  /* desk clock, LCD style, under knob aligned with SCAN/TOPIC row */
+  body.desk .desk-clock{ display:flex; grid-column:2; grid-row:4; align-items:center; justify-content:center; gap:12px;
+    border-radius:14px; padding:8px 16px; background:var(--lcd-bg); color:var(--lcd-ink);
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    box-shadow:inset 0 3px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.18); }
+  .desk-clock .time{ font-size:clamp(30px,6cqh,44px); font-weight:700; line-height:1; letter-spacing:.04em; }
+  .desk-clock .time small{ font-size:14px; color:var(--lcd-dim); }
+  .desk-clock .date{ font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--lcd-dim); line-height:1.6; text-align:left; }
+  .desk-clock .date b{ display:block; color:#ff6a26; font-size:10px; }
+  body.desk .play-tray{ grid-column:1/3; grid-row:6; }
+  body.desk .grille{ grid-column:1/3; grid-row:7; }
+  body.desk .desk-rail{ display:flex; grid-column:3; grid-row:1/8; flex-direction:column;
     align-items:center; gap:10px; padding:10px 6px; border-radius:16px;
     background:linear-gradient(180deg,rgba(0,0,0,.38),rgba(0,0,0,.22));
     box-shadow:inset 0 3px 10px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.18); }
@@ -525,6 +538,7 @@
     box-shadow:0 1px 0 rgba(0,0,0,.55), inset 0 3px 9px rgba(0,0,0,.55); }
   .sleep-switch[aria-pressed="true"] .led{ background:radial-gradient(circle at 35% 30%,#ffe2c4,#ff6a26 58%,#c23c08);
     box-shadow:0 0 9px rgba(255,106,38,.95); }
+  .sleep-switch .etch-icon{ width:20px; height:20px; }
   .sleep-switch .mins{ font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:0; opacity:.85; }
   #btnDesk[aria-pressed="true"]{ transform:translateY(3px);
     box-shadow:0 1px 0 rgba(0,0,0,.55), inset 0 3px 9px rgba(0,0,0,.55); }
@@ -536,14 +550,15 @@
 
   @media (max-height:520px){
     body.desk .mid, body.desk .grille{ display:none; }
-    body.desk .radio{ grid-template-rows:auto auto auto auto; }
+    body.desk .radio{ grid-template-rows:auto auto auto auto auto; }
     body.desk .tuner-block{ grid-row:2/4; }
     body.desk .dial{ width:clamp(104px,34cqh,150px); }
-    body.desk .side-btn{ height:46px; }
+    body.desk .desk-actions .side-btn{ height:46px; }
+    body.desk .desk-clock .time{ font-size:26px; }
     body.desk .preset{ min-height:38px; }
     body.desk .lcd .ep{ min-height:0; -webkit-line-clamp:1; }
-    body.desk .play-tray{ grid-row:4; }
-    body.desk .desk-rail{ grid-row:1/5; }
+    body.desk .play-tray{ grid-row:5; }
+    body.desk .desk-rail{ grid-row:1/6; }
     body.desk .play-btn, body.desk .share-btn{ height:46px; min-height:46px; }
   }
 </style>
@@ -592,6 +607,8 @@
   <div class="preset-block">
     <nav class="presets" id="presets" aria-label="Station presets"></nav>
   </div>
+  <div class="desk-actions" id="deskActions"></div>
+  <div class="desk-clock" id="deskClock" aria-label="Local time"><span class="time" id="clockTime">--:--<small> --</small></span><span class="date"><b id="clockDay"></b><span id="clockDate"></span></span></div>
 
   <hr class="seam" aria-hidden="true" />
 
@@ -635,7 +652,7 @@
       <div class="vol-fill" id="volFill"></div><div class="vol-wheel" id="volWheel"></div>
     </div>
     <span class="vol-pct" id="volPct">100</span>
-    <button class="sleep-switch mould" id="btnSleep" aria-pressed="false" aria-label="Sleep timer, 30 minutes"><span class="led" aria-hidden="true"></span><span>SLEEP</span><span class="mins" id="sleepMins">30m</span></button>
+    <button class="sleep-switch mould" id="btnSleep" aria-pressed="false" aria-label="Sleep timer, 30 minutes"><span class="led" aria-hidden="true"></span><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><span>SLEEP</span><span class="mins" id="sleepMins">30m</span></button>
   </aside>
   <audio id="audio" preload="metadata" playsinline></audio>
 </main>
@@ -680,7 +697,7 @@
       <li><div class="icon-btn mould info-demo info-demo-icon" aria-hidden="true">GUIDE</div><span class="d">Shows, saved, history.</span></li>
       <li><div class="share-btn mould info-demo info-demo-share" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4"/></svg></div><span class="d">Send this exact moment.</span></li>
       <li><div class="icon-btn mould info-demo info-demo-icon" aria-hidden="true"><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M17.5 6v12"/></svg></div><span class="d">Desk layout. Auto sideways.</span></li>
-      <li><div class="sleep-switch mould info-demo" style="margin:0 38px" aria-hidden="true"><span class="led"></span><span>SLEEP</span><span class="mins">30m</span></div><span class="d">Desk only. Volume wheel + sleep.</span></li>
+      <li><div class="sleep-switch mould info-demo" style="margin:0 38px" aria-hidden="true"><span class="led"></span><svg class="etch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg><span>SLEEP</span><span class="mins">30m</span></div><span class="d">Desk only. Volume wheel + sleep.</span></li>
     </ul>
     <h3>The <span>static</span></h3>
     <div class="static-row">
@@ -2516,9 +2533,13 @@
   (function(){
     var mq = window.matchMedia("(orientation: landscape) and (min-width: 640px)");
     var manual = null; /* null auto, true forced desk, false forced portrait */
+    var scanBtn=$("btnScan"), topicBtn=$("btnTopic");
+    var scanHome=scanBtn.parentNode, topicHome=topicBtn.parentNode;
     function applyDesk(){
       var on = manual===null ? mq.matches : manual;
       document.body.classList.toggle("desk", on);
+      if (on){ $("deskActions").appendChild(scanBtn); $("deskActions").appendChild(topicBtn); }
+      else { scanHome.appendChild(scanBtn); topicHome.appendChild(topicBtn); }
       $("btnDesk").setAttribute("aria-pressed", on ? "true" : "false");
       if (typeof syncHapticOverlays === "function") setTimeout(syncHapticOverlays, 60);
     }
@@ -2530,6 +2551,13 @@
     if (mq.addEventListener) mq.addEventListener("change", function(){ manual=null; applyDesk(); });
     window.addEventListener("orientationchange", function(){ manual=null; setTimeout(applyDesk,80); });
     applyDesk();
+    function paintClock(){
+      var d=new Date(), pad=function(n){return (n<10?"0":"")+n;};
+      $("clockTime").innerHTML=pad(d.getHours())+":"+pad(d.getMinutes())+"<small> "+pad(d.getSeconds())+"</small>";
+      $("clockDay").textContent=d.toLocaleDateString(undefined,{weekday:"long"});
+      $("clockDate").textContent=d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+    }
+    paintClock(); setInterval(paintClock,1000);
 
     var vol = 1;
     try { var sv = parseFloat(localStorage.getItem("podcast-radio-volume")); if (!isNaN(sv)) vol = Math.min(1, Math.max(0, sv)); } catch(e){}
