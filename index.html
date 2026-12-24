@@ -546,20 +546,54 @@
     body.desk .radio{ grid-template-columns:minmax(0,1.2fr) minmax(190px,.8fr) 62px; --rpad:12px; }
     body.desk .dial{ width:clamp(118px,30cqh,170px); }
     .sleep-switch{ width:48px; }
+    body.desk .top{ padding-left:14px; }
+    body.desk .brand .name{ font-size:15px; }
+    body.desk .onair #airLbl, body.desk .bars{ display:none; }
+    body.desk .desk-clock{ gap:8px; white-space:nowrap; }
+    body.desk .desk-clock .date{ font-size:8.5px; }
   }
 
+  /* phone landscape: whole chassis must fit one screen, nothing cropped */
   @media (max-height:520px){
     body.desk .mid, body.desk .grille{ display:none; }
-    body.desk .radio{ grid-template-rows:auto auto auto auto auto; }
+    body.desk .radio{ grid-template-rows:auto auto auto auto auto; align-content:space-between;
+      gap:5px 12px; padding:8px var(--rpad); }
+    body.desk .top .icon-btn{ height:36px; min-height:36px; min-width:46px; }
+    body.desk .bezel{ padding:5px; }
+    body.desk .lcd{ padding:6px 11px 5px; }
+    body.desk .lcd .freq{ font-size:21px; }
+    body.desk .lcd .ep{ font-size:12.5px; min-height:0; margin-top:2px; -webkit-line-clamp:1; }
+    body.desk .lcd .chapter{ min-height:0; margin-top:1px; font-size:11px; }
+    body.desk .lcd .meta{ margin-top:3px; padding-top:3px; font-size:10px; }
+    body.desk .progress{ height:5px; margin-top:4px; }
+    body.desk .preset-block{ gap:4px; }
+    body.desk .presets{ gap:4px; }
+    body.desk .preset{ min-height:34px; padding:4px 6px; }
     body.desk .tuner-block{ grid-row:2/4; }
-    body.desk .dial{ width:clamp(104px,34cqh,150px); }
-    body.desk .desk-actions .side-btn{ height:46px; }
-    body.desk .desk-clock .time{ font-size:26px; }
-    body.desk .preset{ min-height:38px; }
-    body.desk .lcd .ep{ min-height:0; -webkit-line-clamp:1; }
-    body.desk .play-tray{ grid-row:5; }
-    body.desk .desk-rail{ grid-row:1/6; }
-    body.desk .play-btn, body.desk .share-btn{ height:46px; min-height:46px; }
+    body.desk .dial{ width:clamp(96px,32cqh,138px); }
+    body.desk .desk-actions{ gap:8px; }
+    body.desk .desk-actions .side-btn{ height:40px; font-size:13px; }
+    body.desk .desk-clock{ padding:4px 12px; }
+    body.desk .desk-clock .time{ font-size:25px; }
+    body.desk .play-tray{ grid-row:5; padding:4px; }
+    body.desk .play-btn, body.desk .share-btn{ height:42px; min-height:42px; }
+    body.desk .desk-rail{ grid-row:1/6; gap:6px; padding:6px 4px; }
+    body.desk .vol-track{ min-height:0; }
+    body.desk .sleep-switch{ min-height:58px; gap:3px; padding:5px 2px; }
+    body.desk .sleep-switch .etch-icon{ width:16px; height:16px; }
+  }
+  @media (max-height:380px){
+    body.desk .brand .sub{ display:none; }
+    body.desk .radio{ gap:4px 10px; padding:6px var(--rpad); }
+    body.desk .top .icon-btn{ height:32px; min-height:32px; }
+    body.desk .lcd .chapter, body.desk .lcd .meta, body.desk .progress{ display:none; }
+    body.desk .lcd .freq{ font-size:18px; }
+    body.desk .preset{ min-height:30px; }
+    body.desk .dial{ width:clamp(84px,30cqh,112px); }
+    body.desk .desk-actions .side-btn{ height:36px; }
+    body.desk .desk-clock .time{ font-size:21px; }
+    body.desk .play-btn, body.desk .share-btn{ height:38px; min-height:38px; }
+    body.desk .sleep-switch{ min-height:50px; }
   }
 </style>
 </head>
